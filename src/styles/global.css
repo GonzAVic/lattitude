@@ -360,6 +360,10 @@ nav{
 }
 .people-image:hover img{transform:scale(1.05)}
 .people-image iframe{display:block;width:100%;height:100%;border:0}
+/* readable on light photos too (2026-11-07): no blend, dark pill, shadowed crosshair */
+.people .people-image .inside{mix-blend-mode:normal}
+.people-image .inside .pill{background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.people-image .inside .crosshair{filter:drop-shadow(0 0 3px rgba(0,0,0,.85))}
 .people-image .inside{
   position:absolute;left:18px;right:18px;top:18px;color:#fff;mix-blend-mode:difference;
   display:flex;justify-content:space-between;
@@ -732,6 +736,8 @@ body:has(.lg-map-svg:hover) .cursor{opacity:0}
 .lg-pass-stub .total small{font-size:9px}
 .lg-send{width:100%;margin-top:16px;background:#000;color:#fff;justify-content:space-between}
 .lg-send:hover{background:#fff;color:#000}
+.lg-soon{margin:12px 0 0;padding:12px 14px;border:1px solid #000;border-radius:12px;font-size:14px;line-height:1.45}
+.lg-soon[hidden]{display:none}
 .lg-send-hint{margin:12px 0 0;font-size:13px;color:var(--secondary);line-height:1.45}
 .lg-clear{margin-top:10px;background:none;border:0;padding:0;color:var(--secondary);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lg-clear[hidden]{display:none}

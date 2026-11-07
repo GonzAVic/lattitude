@@ -104,16 +104,16 @@ export const intent = {
 
 export const intentStories = {
   en: [
-    { img: "/images/trabajar-en-lattitude-cafe-especialidad.webp", alt: "Person working on a laptop at Lattitude Coffee, with a coffee, a water bottle and a slice of cake on the table", label: "Table / Useful", title: "A place to get something done.", body: "Come with a laptop, a conversation or a half-finished idea. Stay comfortable. Keep moving." },
-    { img: "/images/barista-lattitude-cafe-especialidad.webp", alt: "Lattitude Coffee barista pulling a shot of specialty coffee with a brass milk pitcher", label: "Detail / Matters", title: "Good coffee without the theater.", body: "We care about quality, balance and the details that make a drink worth coming back for." },
-    { img: "/images/cafe-de-especialidad-para-llevar.webp", alt: "Specialty coffee to go in a minimalist white cup", label: "Simple / Useful", title: "Ingredients with a reason.", body: "Natural ingredients first. Sugar-free options where they make sense—not just because a trend told us to." },
-    { img: "/images/personas-brindando-cafe-lattitude.webp", alt: "Three people toasting with latte-art flat whites and a cold brew at Lattitude Coffee", label: "Meet / Share", title: "More than a table and a cup.", body: "Workdays, meetups, workshops and moments that put the right people in the same room." },
+    { img: "/images/mesa-trabajo-lattitude-cafe-especialidad.webp", alt: "Person in a Lattitude T-shirt typing on a laptop with a Lattitude sticker, next to an iced latte on a cork coaster", label: "Table / Useful", title: "A place to get something done.", body: "Come with a laptop, a conversation or a half-finished idea. Stay comfortable. Keep moving." },
+    { img: "/images/espresso-lattitude-cafe-especialidad.webp", alt: "Espresso pouring from the machine into a glass measuring pitcher at Lattitude Coffee", label: "Detail / Matters", title: "Good coffee without the theater.", body: "We care about quality, balance and the details that make a drink worth coming back for." },
+    { img: "/images/matcha-vasos-lattitude.webp", alt: "Iced matcha seen from above, surrounded by clear Lattitude cups on a black table", label: "Simple / Useful", title: "Ingredients with a reason.", body: "Natural ingredients first. Sugar-free options where they make sense—not just because a trend told us to." },
+    { img: "/images/amigas-lattitude-cafe-especialidad.webp", alt: "Two friends laughing on the bench at Lattitude Coffee, each holding an iced drink, in front of a green wall", label: "Meet / Share", title: "More than a table and a cup.", body: "Workdays, meetups, workshops and moments that put the right people in the same room." },
   ],
   es: [
-    { img: "/images/trabajar-en-lattitude-cafe-especialidad.webp", alt: "Persona trabajando en una laptop en Lattitude Coffee, con un café, un termo y una rebanada de pastel sobre la mesa", label: "Mesa / Útil", title: "Un lugar para sacar las cosas adelante.", body: "Ven con una laptop, una conversación o una idea a medias. Ponte cómodo. Sigue en movimiento." },
-    { img: "/images/barista-lattitude-cafe-especialidad.webp", alt: "Barista de Lattitude Coffee preparando un café de especialidad con una jarra de latón", label: "Detalle / Importa", title: "Buen café sin tanto show.", body: "Nos importa la calidad, el balance y los detalles que hacen que una bebida valga la pena repetir." },
-    { img: "/images/cafe-de-especialidad-para-llevar.webp", alt: "Café de especialidad para llevar en un vaso blanco minimalista", label: "Simple / Útil", title: "Ingredientes con una razón.", body: "Ingredientes naturales primero. Opciones sin azúcar donde tienen sentido — no solo porque una tendencia lo diga." },
-    { img: "/images/personas-brindando-cafe-lattitude.webp", alt: "Tres personas brindando con flat whites de arte latte y un cold brew en Lattitude Coffee", label: "Reunirse / Compartir", title: "Más que una mesa y una taza.", body: "Días de trabajo, meetups, talleres y momentos que reúnen a las personas correctas en el mismo lugar." },
+    { img: "/images/mesa-trabajo-lattitude-cafe-especialidad.webp", alt: "Persona con playera de Lattitude escribiendo en una laptop con sticker de Lattitude, junto a un latte frío sobre un posavasos de corcho", label: "Mesa / Útil", title: "Un lugar para sacar las cosas adelante.", body: "Ven con una laptop, una conversación o una idea a medias. Ponte cómodo. Sigue en movimiento." },
+    { img: "/images/espresso-lattitude-cafe-especialidad.webp", alt: "Espresso cayendo de la máquina a una jarra medidora de vidrio en Lattitude Coffee", label: "Detalle / Importa", title: "Buen café sin tanto show.", body: "Nos importa la calidad, el balance y los detalles que hacen que una bebida valga la pena repetir." },
+    { img: "/images/matcha-vasos-lattitude.webp", alt: "Matcha frío visto desde arriba, rodeado de vasos transparentes de Lattitude sobre una mesa negra", label: "Simple / Útil", title: "Ingredientes con una razón.", body: "Ingredientes naturales primero. Opciones sin azúcar donde tienen sentido — no solo porque una tendencia lo diga." },
+    { img: "/images/amigas-lattitude-cafe-especialidad.webp", alt: "Dos amigas riendo en la banca de Lattitude Coffee, cada una con una bebida fría, frente a una pared verde", label: "Reunirse / Compartir", title: "Más que una mesa y una taza.", body: "Días de trabajo, meetups, talleres y momentos que reúnen a las personas correctas en el mismo lugar." },
   ],
 } as const;
 
@@ -184,7 +184,7 @@ export const labRows = {
 
 export const people = {
   en: {
-    alt: "Friends toasting with latte-art coffees and a cold brew at Lattitude Coffee",
+    alt: "Iced matcha seen from above, surrounded by clear Lattitude cups on a black table",
     pill: "ROOM / ACTIVE",
     heading: "Built for people building things.",
     body: "You do not need a job title to belong here. Bring the laptop. Meet someone. Start something. Finish something. Stay for another coffee.",
@@ -193,7 +193,7 @@ export const people = {
     leave: "Leave motivated",
   },
   es: {
-    alt: "Amigos brindando con cafés de arte latte y un cold brew en Lattitude Coffee",
+    alt: "Matcha frío visto desde arriba, rodeado de vasos transparentes de Lattitude sobre una mesa negra",
     pill: "SALA / ACTIVA",
     heading: "Hecho para gente que construye cosas.",
     body: "No necesitas un puesto de trabajo para pertenecer aquí. Trae la laptop. Conoce a alguien. Empieza algo. Termina algo. Quédate por otro café.",
@@ -1728,7 +1728,7 @@ export const longitudeOrder = {
     pass: {
       title: "Pase de abordar", from: "Origen", to: "Destino", passenger: "Pasajero", flight: "Vuelo", boarding: "Abordaje", gate: "Puerta", gateValue: "Tu puerta",
       seat: "Bebidas", empty: "Tu pedido aparece aquí. Agrega algo del menú.", total: "Total", priceNote: "Precio de barra · MXN", destUnknown: "Por definir", passengerUnknown: "Pasajero",
-      send: "Enviar pedido por WhatsApp", sendHint: "Te confirmamos hora y, si aplica, el costo de traslado. En el chat comparte tu ubicación.", clear: "Vaciar",
+      send: "Enviar pedido por WhatsApp", soon: "Próximamente. Muy pronto podrás enviar tu pedido desde aquí.", sendHint: "Te confirmamos hora y, si aplica, el costo de traslado. En el chat comparte tu ubicación.", clear: "Vaciar",
     },
     bar: { items: "bebidas", one: "bebida", view: "Ver pase" },
     wa: { hi: "Hola, quiero pedir Longitude ✈️", flight: "Vuelo", passenger: "Pasajero", dest: "Destino", when: "Hora", order: "Pedido", total: "Total", notes: "Notas", location: "Te comparto mi ubicación en este chat." },
@@ -1750,7 +1750,7 @@ export const longitudeOrder = {
     pass: {
       title: "Boarding pass", from: "From", to: "To", passenger: "Passenger", flight: "Flight", boarding: "Boarding", gate: "Gate", gateValue: "Your door",
       seat: "Drinks", empty: "Your order shows up here. Add something from the menu.", total: "Total", priceNote: "Bar price · MXN", destUnknown: "TBD", passengerUnknown: "Passenger",
-      send: "Send order on WhatsApp", sendHint: "We'll confirm the time and any travel fee. Share your location in the chat.", clear: "Clear",
+      send: "Send order on WhatsApp", soon: "Coming soon. You'll be able to send your order from here very soon.", sendHint: "We'll confirm the time and any travel fee. Share your location in the chat.", clear: "Clear",
     },
     bar: { items: "drinks", one: "drink", view: "View pass" },
     wa: { hi: "Hi, I'd like to order Longitude ✈️", flight: "Flight", passenger: "Passenger", dest: "Destination", when: "Time", order: "Order", total: "Total", notes: "Notes", location: "I'll share my location in this chat." },

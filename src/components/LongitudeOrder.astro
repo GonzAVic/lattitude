@@ -10,7 +10,10 @@ interface Props {
 const { lang } = Astro.props;
 const sections = longitudeMenu[lang];
 const t = longitudeOrder[lang];
-const phone = "529999556212";
+// Orders go to WhatsApp once Longitude has its own number (2026-11-05: the old one was personal).
+// Until then the button only says "coming soon": no number in the page, nothing reserved.
+// To open orders: put the number here (country code, digits only, e.g. "529991234567").
+const phone = "";
 // Sections that are food, not drinks (they don't count toward the minimum order).
 const FOOD = ["acompanar", "on-the-side"];
 ---
@@ -155,6 +158,7 @@ const FOOD = ["acompanar", "on-the-side"];
 
       <a class="btn lg-send hoverable" data-send href="#" target="_blank" rel="noopener"><span data-send-label>{t.pass.send}</span> <span aria-hidden="true">↗</span></a>
       <p class="lg-err lg-send-err" data-send-err role="alert" hidden></p>
+      <p class="lg-soon" data-soon role="status" hidden>{t.pass.soon}</p>
       <p class="lg-send-hint">{t.pass.sendHint}</p>
       <button type="button" class="lg-clear meta" data-clear hidden>{t.pass.clear}</button>
     </aside>
@@ -335,7 +339,7 @@ const FOOD = ["acompanar", "on-the-side"];
         ...(s.notes.trim() ? ["", `${C.wa.notes}: ${s.notes.trim()}`] : []),
         "", C.wa.location,
       ].join("\n");
-      send.href = complete ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : "#";
+      send.href = complete && phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : "#";
 
       $<HTMLElement>("[data-clear]").hidden = count === 0;
       const bar = $<HTMLElement>("[data-bar]");
@@ -358,6 +362,12 @@ const FOOD = ["acompanar", "on-the-side"];
       if (!b) return;
       if (b.matches("[data-send]")) {
         e.preventDefault();
+        if (!phone) {
+          // No ordering number yet: just say it's coming.
+          $<HTMLElement>("[data-soon]").hidden = false;
+          track("longitude_order_soon_shown", { complete: b.dataset.complete === "true" });
+          return;
+        }
         if (busy) return;
         if (b.dataset.complete === "true") { send(b as HTMLAnchorElement); return; }
         // Something's missing: show every error and take them to the first one, in page order —
