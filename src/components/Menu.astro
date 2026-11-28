@@ -12,21 +12,12 @@ const extras = menuExtras[lang];
 const closing = menuClosing[lang];
 
 const mapsHref = "https://maps.app.goo.gl/Z8L3mJFAC32dR3XL7";
-const jump = [...sections, extras];
 ---
 
 <section class="founders-hero menu-hero">
   <div class="meta muted">{hero.eyebrow}</div>
   <h1>{hero.heading}</h1>
   <p>{hero.subhead}</p>
-  <div class="menu-jump">
-    {jump.map((s) => (
-      <a data-track="menu_section_jumped" data-track-section={s.id} class="pill hoverable" href={`#${s.id}`}><span class="dot"></span>{s.index} / {s.title}</a>
-    ))}
-  </div>
-  <div class="coord-strip" aria-hidden="true">
-    {hero.micro.map((m) => <span>{m}</span>)}
-  </div>
 </section>
 
 {sections.map((sec) => (

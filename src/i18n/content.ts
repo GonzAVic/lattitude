@@ -891,14 +891,12 @@ export const menuHero = {
     eyebrow: "MENU / 2026",
     heading: "The menu.",
     subhead: "Coffee for people in motion. Every drink here has a reason to be on this list — and every syrup is made in-house.",
-    micro: ["COFFEE / 17", "NO COFFEE / 11", "FOOD / 2", "SYRUPS / HOUSE-MADE"],
     currency: "Prices in MXN",
   },
   es: {
     eyebrow: "MENÚ / 2026",
     heading: "El menú.",
     subhead: "Café para gente en movimiento. Cada bebida tiene una razón para estar en esta lista — y cada jarabe se hace en casa.",
-    micro: ["CAFÉ / 17", "SIN CAFÉ / 11", "ALIMENTOS / 2", "JARABES / HECHOS EN CASA"],
     currency: "Precios en MXN",
   },
 } as const;

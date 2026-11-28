@@ -780,10 +780,6 @@ body:has(.lg-map-svg:hover) .cursor{opacity:0}
 @media (prefers-reduced-motion:reduce){.lg-pass.stamp{animation:none}}
 
 /* MENU PAGE */
-.menu-jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:40px}
-.menu-jump .pill{padding:9px 13px;transition:background .3s var(--ease),color .3s var(--ease)}
-.menu-jump .pill:hover{background:#000;color:#fff}
-.menu-jump .dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto}
 .menu-section{padding:clamp(70px,8vw,110px) var(--pad);border-top:1px solid var(--line);scroll-margin-top:72px}
 .menu-section-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1.5px solid #000}
 .menu-section-head img{width:44px;height:44px;object-fit:contain;flex:0 0 auto}
