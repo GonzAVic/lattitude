@@ -934,6 +934,7 @@ body:has(.lg-map-svg:hover) .cursor{opacity:0}
 }
 .lt-stamp svg{width:62%;height:62%;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .lt-stamp svg .dot{fill:currentColor;stroke:none}
+.lt-stamp svg.check{stroke-width:3.4}
 .lt-stamp.filled{background:#f7f5f0;border:1px solid #f7f5f0;color:#0a0a0a}
 .lt-stamp.reward{border:1.4px solid #f7f5f0;color:#f7f5f0}
 .lt-stamp.reward.filled{background:#f7f5f0;color:#0a0a0a}

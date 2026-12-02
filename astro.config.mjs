@@ -20,6 +20,9 @@ export default defineConfig({
     '/es': '/',
     '/es/about': '/about',
     '/es/letsride': '/letsride',
+    // Longitude hidden (2026-12-02): pages renamed to _longitude.astro; rename back and drop these to reopen.
+    '/longitude': '/',
+    '/en/longitude': '/en/',
   },
   integrations: [
     sitemap({
