@@ -1,0 +1,81 @@
+---
+// Floating "rate us on Google" pill, bottom-right on every page (hidden on Longitude,
+// whose mobile order bar sits in that spot, and on internal pages).
+import type { Locale } from "../i18n/content";
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const label = lang === "en" ? "Rate us on Google" : "Califícanos en Google";
+const reviewURL = "https://g.page/r/CXMPF8yzmwHbEBM/review";
+---
+
+<a
+  class="review-fab hoverable"
+  href={reviewURL}
+  target="_blank"
+  rel="noopener"
+  data-track="review_clicked"
+  data-track-source="floating_button"
+>
+  <span class="review-fab-stars" aria-hidden="true">★★★★★</span>
+  <span>{label}</span>
+</a>
+
+<style>
+  .review-fab {
+    position: fixed;
+    z-index: 800; /* under the nav overlay (900) */
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #0a0a0a;
+    color: #f7f5f0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: transform 0.6s var(--ease), background 0.6s var(--ease), color 0.6s var(--ease);
+  }
+  .review-fab-stars {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .review-fab:hover {
+    transform: translateY(-2px);
+    background: #fff;
+    color: #000;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), inset 0 0 0 1px #000;
+  }
+  @media (min-width: 768px) {
+    .review-fab {
+      right: 24px;
+      bottom: 24px;
+      height: 44px;
+      padding: 0 20px;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .review-fab-stars {
+      font-size: 11px;
+    }
+  }
+  :global(html[data-page-type="longitude"]) .review-fab,
+  :global(html[data-page-type="internal"]) .review-fab {
+    display: none;
+  }
+  @media print {
+    .review-fab {
+      display: none;
+    }
+  }
+</style>
