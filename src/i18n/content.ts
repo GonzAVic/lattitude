@@ -35,6 +35,7 @@ export const nav = {
     menu: "Menu",
     loyalty: "Loyalty",
     communities: "Communities",
+    events: "Events",
     visit: "Visit",
     about: "About",
     longitude: "Longitude",
@@ -51,6 +52,7 @@ export const nav = {
     menu: "Menú",
     loyalty: "Lealtad",
     communities: "Comunidades",
+    events: "Eventos",
     visit: "Visítanos",
     about: "Nosotros",
     longitude: "Longitude",
@@ -353,6 +355,7 @@ export const footer = {
     menu: "Menu",
     people: "People",
     communities: "Communities",
+    events: "Events",
     visit: "Visit",
     about: "About",
     connectLabel: "Connect",
@@ -369,6 +372,7 @@ export const footer = {
     menu: "Menú",
     people: "Gente",
     communities: "Comunidades",
+    events: "Eventos",
     visit: "Visítanos",
     about: "Nosotros",
     connectLabel: "Conecta",
@@ -1752,5 +1756,157 @@ export const longitudeOrder = {
     },
     bar: { items: "drinks", one: "drink", view: "View pass" },
     wa: { hi: "Hi, I'd like to order Longitude ✈️", flight: "Flight", passenger: "Passenger", dest: "Destination", when: "Time", order: "Order", total: "Total", notes: "Notes", location: "I'll share my location in this chat." },
+  },
+} as const;
+
+/* Events coffee bar — /eventos. Quotes go through WhatsApp (same public number as the business JSON-LD). */
+export const eventsSeo = {
+  en: {
+    title: "Coffee bar for events — Lattitude Coffee",
+    description: "A specialty coffee bar for your event in Mérida: baristas, espresso, ceremonial matcha and our signature drinks, set up where you need it.",
+  },
+  es: {
+    title: "Barra de café para eventos — Lattitude Coffee",
+    description: "Barra de café de especialidad para tu evento en Mérida: baristas, espresso, matcha ceremonial y nuestras bebidas firma, montada donde la necesites.",
+  },
+} as const;
+
+export const eventsHero = {
+  en: {
+    eyebrow: "COFFEE BAR / FOR EVENTS",
+    heading: "Same coffee. New coordinates.",
+    subhead: "We take the Lattitude bar to your event — baristas, espresso machine and the house menu, set up where your people are.",
+    micro: ["POSITION / YOUR EVENT", "STATUS / BOOKING", "FORMAT / FULL BAR", "SERVICE / ON SITE"],
+    ctaQuote: "Request a quote",
+    ctaIncluded: "See what's included",
+  },
+  es: {
+    eyebrow: "BARRA DE CAFÉ / PARA EVENTOS",
+    heading: "El mismo café. Otras coordenadas.",
+    subhead: "Llevamos la barra de Lattitude a tu evento — baristas, máquina de espresso y el menú de la casa, montados donde está tu gente.",
+    micro: ["POSICIÓN / TU EVENTO", "ESTADO / AGENDANDO", "FORMATO / BARRA COMPLETA", "SERVICIO / EN SITIO"],
+    ctaQuote: "Pedir cotización",
+    ctaIncluded: "Ver qué incluye",
+  },
+} as const;
+
+export const eventsIncluded = {
+  en: {
+    eyebrow: "WHAT'S INCLUDED",
+    heading: "A full bar, not a coffee urn.",
+    note: "Everything is made to order, in front of your guests. Same recipes, same house syrups, same standard as the shop.",
+    rows: [
+      { title: "Baristas from our team", tag: "Service / On site", icon: "crosshair" },
+      { title: "Espresso, lattes and flat whites", tag: "Coffee / Made to order", icon: "crosshair" },
+      { title: "Ceremonial matcha", tag: "Matcha / Hot or iced", icon: "star" },
+      { title: "Signature drinks", tag: "Dirty horchata · Orange tonic", icon: "star" },
+      { title: "Coffee-free options", tag: "Chocolate · Refreshers", icon: "crosshair" },
+      { title: "Branded cups and setup", tag: "Setup / Pickup", icon: "arrow" },
+    ],
+  },
+  es: {
+    eyebrow: "QUÉ INCLUYE",
+    heading: "Una barra completa, no una cafetera.",
+    note: "Todo se prepara al momento, frente a tus invitados. Las mismas recetas, los mismos jarabes de la casa, el mismo estándar que en la tienda.",
+    rows: [
+      { title: "Baristas de nuestro equipo", tag: "Servicio / En sitio", icon: "crosshair" },
+      { title: "Espresso, lattes y flat whites", tag: "Café / Al momento", icon: "crosshair" },
+      { title: "Matcha ceremonial", tag: "Matcha / Caliente o frío", icon: "star" },
+      { title: "Bebidas firma", tag: "Dirty horchata · Orange tonic", icon: "star" },
+      { title: "Opciones sin café", tag: "Chocolate · Refreshers", icon: "crosshair" },
+      { title: "Vasos con marca y montaje", tag: "Montaje / Retiro", icon: "arrow" },
+    ],
+  },
+} as const;
+
+export const eventsFormats = {
+  en: {
+    eyebrow: "FORMATS",
+    heading: "Where it fits.",
+    items: [
+      { kind: "Corporate", name: "Offices and teams", body: "Meetings, offsites, launches and onboarding days. Good coffee so the day works a little better.", tags: ["MEETINGS", "LAUNCHES", "OFFSITES"] },
+      { kind: "Social", name: "Celebrations", body: "Weddings, birthdays, baby showers and brunches. The coffee bar everyone ends up around.", tags: ["WEDDINGS", "BIRTHDAYS", "BRUNCH"] },
+      { kind: "Brands", name: "Activations", body: "Pop-ups, expos and store openings. A bar that brings people in and keeps them there a while.", tags: ["POP-UPS", "EXPOS", "OPENINGS"] },
+      { kind: "Communities", name: "Classes and meetups", body: "Studios, clubs and workshops. After the class, before the conversation.", tags: ["STUDIOS", "CLUBS", "WORKSHOPS"] },
+    ],
+  },
+  es: {
+    eyebrow: "FORMATOS",
+    heading: "Dónde encaja.",
+    items: [
+      { kind: "Corporativo", name: "Oficinas y equipos", body: "Juntas, offsites, lanzamientos y días de integración. Buen café para que el día funcione un poco mejor.", tags: ["JUNTAS", "LANZAMIENTOS", "OFFSITES"] },
+      { kind: "Social", name: "Celebraciones", body: "Bodas, cumpleaños, baby showers y brunches. La barra donde todos terminan reunidos.", tags: ["BODAS", "CUMPLEAÑOS", "BRUNCH"] },
+      { kind: "Marcas", name: "Activaciones", body: "Pop-ups, expos y aperturas. Una barra que atrae gente y la hace quedarse un rato.", tags: ["POP-UPS", "EXPOS", "APERTURAS"] },
+      { kind: "Comunidades", name: "Clases y reuniones", body: "Estudios, clubes y talleres. Después de la clase, antes de la conversación.", tags: ["ESTUDIOS", "CLUBES", "TALLERES"] },
+    ],
+  },
+} as const;
+
+export const eventsSteps = {
+  en: {
+    eyebrow: "ROUTE / HOW IT WORKS",
+    heading: "Four steps. No surprises.",
+    pill: "EVENT / CONFIRMED",
+    alt: "A Lattitude Coffee barista preparing a drink at the bar",
+    steps: [
+      { n: "01", title: "Write to us", body: "Date, place, number of guests and type of event." },
+      { n: "02", title: "We build the menu", body: "We pick the drinks with you and send a quote." },
+      { n: "03", title: "You confirm", body: "A deposit holds the date." },
+      { n: "04", title: "We set up and serve", body: "We arrive early, serve, and leave the space as we found it." },
+    ],
+  },
+  es: {
+    eyebrow: "RUTA / CÓMO FUNCIONA",
+    heading: "Cuatro pasos. Sin sorpresas.",
+    pill: "EVENTO / CONFIRMADO",
+    alt: "Barista de Lattitude Coffee preparando una bebida en la barra",
+    steps: [
+      { n: "01", title: "Escríbenos", body: "Fecha, lugar, número de invitados y tipo de evento." },
+      { n: "02", title: "Armamos el menú", body: "Elegimos contigo las bebidas y te mandamos la cotización." },
+      { n: "03", title: "Confirmas", body: "Un anticipo aparta la fecha." },
+      { n: "04", title: "Montamos y servimos", body: "Llegamos antes, servimos y dejamos el espacio como lo encontramos." },
+    ],
+  },
+} as const;
+
+export const eventsFaq = {
+  en: {
+    eyebrow: "FREQUENT QUESTIONS",
+    heading: "Before you write.",
+    items: [
+      { q: "How far in advance should I book?", a: "The earlier the better, especially for weekends. Write to us with your date and we'll tell you right away if it's available." },
+      { q: "How many guests can you serve?", a: "From small meetings to large events. We size the bar and the team to the number of guests." },
+      { q: "What do you need at the venue?", a: "A table or space for the bar and a nearby power outlet. If the venue doesn't have one, tell us and we'll find a solution." },
+      { q: "Do you go outside Mérida?", a: "We work mainly in Mérida and the surrounding area. For other locations, write to us and we'll quote travel." },
+      { q: "Can we customize the menu?", a: "Yes. We choose the drinks with you, and for brands we can create a drink for the event." },
+    ],
+  },
+  es: {
+    eyebrow: "PREGUNTAS FRECUENTES",
+    heading: "Antes de escribir.",
+    items: [
+      { q: "¿Con cuánta anticipación reservo?", a: "Entre antes, mejor, sobre todo en fines de semana. Escríbenos con tu fecha y te confirmamos disponibilidad en el momento." },
+      { q: "¿Para cuántas personas sirven?", a: "Desde juntas pequeñas hasta eventos grandes. Ajustamos la barra y el equipo al número de invitados." },
+      { q: "¿Qué necesitan en el lugar?", a: "Una mesa o espacio para la barra y un contacto eléctrico cerca. Si el lugar no tiene, avísanos y buscamos solución." },
+      { q: "¿Van fuera de Mérida?", a: "Trabajamos principalmente en Mérida y alrededores. Para otros lugares, escríbenos y cotizamos el traslado." },
+      { q: "¿Se puede personalizar el menú?", a: "Sí. Elegimos contigo las bebidas y, para marcas, podemos crear una bebida para el evento." },
+    ],
+  },
+} as const;
+
+export const eventsClosing = {
+  en: {
+    heading: "Tell us where. We'll bring the coffee.",
+    supporting: "Send us the date, place and number of guests. We'll reply with availability and a quote.",
+    ctaQuote: "Quote on WhatsApp",
+    ctaInstagram: "See us on Instagram",
+    whatsappText: "Hi, I'd like a quote for a Lattitude coffee bar at my event.\nDate:\nPlace:\nGuests:\nType of event:",
+  },
+  es: {
+    heading: "Dinos dónde. Nosotros llevamos el café.",
+    supporting: "Mándanos la fecha, el lugar y el número de invitados. Te respondemos con disponibilidad y cotización.",
+    ctaQuote: "Cotizar por WhatsApp",
+    ctaInstagram: "Vernos en Instagram",
+    whatsappText: "Hola, quiero cotizar la barra de café de Lattitude para mi evento.\nFecha:\nLugar:\nInvitados:\nTipo de evento:",
   },
 } as const;

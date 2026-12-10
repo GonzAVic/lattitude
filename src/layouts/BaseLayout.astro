@@ -21,7 +21,7 @@ interface Props {
 const { lang, title, description, path = "/", noindex = false, pageType: pageTypeProp } = Astro.props;
 // Analytics: one stable page type per page (Mixpanel `page_type` super property).
 const PAGE_TYPES: Record<string, string> = {
-  "/": "home", "/menu/": "menu", "/lealtad/": "loyalty", "/about/": "about", "/communities/": "communities",
+  "/": "home", "/menu/": "menu", "/lealtad/": "loyalty", "/about/": "about", "/communities/": "communities", "/eventos/": "events",
   "/letsride": "partner_letsride", "/longitude": "longitude", "/vatten": "partner_vatten", "/vatten/consulta/": "vatten_promo", "/ui-design": "internal",
 };
 const pageType = pageTypeProp ?? PAGE_TYPES[path] ?? "other";

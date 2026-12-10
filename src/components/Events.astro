@@ -1,0 +1,154 @@
+---
+import ArrowIcon from "./ArrowIcon.astro";
+import {
+  eventsHero,
+  eventsIncluded,
+  eventsFormats,
+  eventsSteps,
+  eventsFaq,
+  eventsClosing,
+  type Locale,
+} from "../i18n/content";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+
+const hero = eventsHero[lang];
+const included = eventsIncluded[lang];
+const formats = eventsFormats[lang];
+const steps = eventsSteps[lang];
+const faq = eventsFaq[lang];
+const closing = eventsClosing[lang];
+
+// Same public number as the business JSON-LD in BaseLayout.
+const whatsappHref = `https://wa.me/529999556212?text=${encodeURIComponent(closing.whatsappText)}`;
+const instagramHref = "https://www.instagram.com/lattitudecoffee";
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faq.items.map((item) => ({
+    "@type": "Question",
+    "name": item.q,
+    "acceptedAnswer": { "@type": "Answer", "text": item.a },
+  })),
+};
+---
+
+<section class="founders-hero">
+  <div class="meta muted eyebrow">{hero.eyebrow}</div>
+  <h1>{hero.heading}</h1>
+  <p>{hero.subhead}</p>
+  <div class="hero-actions">
+    <a data-track="events_quote_clicked" data-track-source="events_hero" class="btn hoverable" href={whatsappHref} target="_blank" rel="noopener">{hero.ctaQuote} <ArrowIcon dir="up-right" /></a>
+    <a class="btn hoverable" href="#incluye">{hero.ctaIncluded} <ArrowIcon dir="down" /></a>
+  </div>
+  <div class="coord-strip" aria-hidden="true">
+    {hero.micro.map((m) => <span>{m}</span>)}
+  </div>
+</section>
+
+<section class="lab" id="incluye">
+  <div class="lab-grid">
+    <div>
+      <div class="meta muted" style="margin-bottom:18px">{included.eyebrow}</div>
+      <h2>{included.heading}</h2>
+      <p class="lab-note">{included.note}</p>
+    </div>
+    <div class="lab-list">
+      {included.rows.map((row) => (
+        <div class="lab-row">
+          <strong>{row.title}</strong>
+          <div class="mini">
+            <span class="meta muted">{row.tag}</span>
+            {row.icon === "star" && <span class="star"><i></i></span>}
+            {row.icon === "crosshair" && <span class="crosshair"><i></i></span>}
+            {row.icon === "arrow" && <ArrowIcon dir="up-right" />}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="founder-section">
+  <div class="meta muted eyebrow">{formats.eyebrow}</div>
+  <h2 class="events-formats-heading">{formats.heading}</h2>
+  <div class="communities-grid">
+    {formats.items.map((item) => (
+      <div class="community-card">
+        <div class="community-card-top">
+          <span class="meta muted">{item.kind}</span>
+        </div>
+        <h3>{item.name}</h3>
+        <p class="muted">{item.body}</p>
+        <div class="coord-strip" aria-hidden="true">
+          {item.tags.map((t) => <span>{t}</span>)}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="people">
+  <div class="people-grid">
+    <div class="people-image events-photo" style="aspect-ratio:4/5">
+      <img src="/images/barista-lattitude-cafe-especialidad.webp" alt={steps.alt} width="1800" height="1200" loading="lazy" decoding="async" />
+      <div class="inside"><span class="pill">{steps.pill}</span><span class="crosshair"><i></i></span></div>
+    </div>
+    <div class="people-copy">
+      <div class="meta" style="color:#888">{steps.eyebrow}</div>
+      <h2>{steps.heading}</h2>
+      <ol class="events-steps">
+        {steps.steps.map((s) => (
+          <li>
+            <span class="meta muted">{s.n}</span>
+            <div>
+              <strong>{s.title}</strong>
+              <p>{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="faq-top">
+    <div class="meta muted" style="margin-bottom:18px">{faq.eyebrow}</div>
+    <h2>{faq.heading}</h2>
+  </div>
+  <div class="faq-list">
+    {faq.items.map((item) => (
+      <div class="faq-row">
+        <strong>{item.q}</strong>
+        <p>{item.a}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+
+<section class="founders-closing">
+  <h2>{closing.heading}</h2>
+  <p>{closing.supporting}</p>
+  <div class="hero-actions">
+    <a data-track="events_quote_clicked" data-track-source="events_closing" class="btn hoverable" href={whatsappHref} target="_blank" rel="noopener">{closing.ctaQuote} <ArrowIcon dir="up-right" /></a>
+    <a data-track="instagram_clicked" data-track-source="events" class="btn hoverable" href={instagramHref} target="_blank" rel="noopener">{closing.ctaInstagram} <ArrowIcon dir="up-right" /></a>
+  </div>
+</section>
+
+<style>
+  .events-formats-heading{margin-bottom:clamp(36px,4vw,56px)}
+  .events-photo img{width:100%;height:100%;object-fit:cover}
+  /* steps sit on the black .people band */
+  .events-steps{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.5)}
+  .events-steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+  .events-steps li .meta{padding-top:5px;color:#888}
+  .events-steps strong{display:block;font-size:clamp(19px,1.7vw,24px);letter-spacing:-.03em}
+  .events-steps p{margin:6px 0 0;color:#bdbdbd;font-size:17px;line-height:1.5}
+</style>

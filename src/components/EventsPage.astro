@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Events from "./Events.astro";
+import { eventsSeo, type Locale } from "../i18n/content";
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const seo = eventsSeo[lang];
+---
+
+<BaseLayout lang={lang} path="/eventos/" title={seo.title} description={seo.description}>
+  <Events lang={lang} />
+</BaseLayout>
