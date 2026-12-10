@@ -1,154 +1,208 @@
 ---
 import ArrowIcon from "./ArrowIcon.astro";
-import {
-  eventsHero,
-  eventsIncluded,
-  eventsFormats,
-  eventsSteps,
-  eventsFaq,
-  eventsClosing,
-  type Locale,
-} from "../i18n/content";
+import { events, type Locale } from "../i18n/content";
 
 interface Props {
   lang: Locale;
 }
 const { lang } = Astro.props;
-
-const hero = eventsHero[lang];
-const included = eventsIncluded[lang];
-const formats = eventsFormats[lang];
-const steps = eventsSteps[lang];
-const faq = eventsFaq[lang];
-const closing = eventsClosing[lang];
+const t = events[lang];
 
 // Same public number as the business JSON-LD in BaseLayout.
-const whatsappHref = `https://wa.me/529999556212?text=${encodeURIComponent(closing.whatsappText)}`;
-const instagramHref = "https://www.instagram.com/lattitudecoffee";
-
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": faq.items.map((item) => ({
-    "@type": "Question",
-    "name": item.q,
-    "acceptedAnswer": { "@type": "Answer", "text": item.a },
-  })),
-};
+const WA_NUMBER = "529999556212";
 ---
 
-<section class="founders-hero">
-  <div class="meta muted eyebrow">{hero.eyebrow}</div>
-  <h1>{hero.heading}</h1>
-  <p>{hero.subhead}</p>
-  <div class="hero-actions">
-    <a data-track="events_quote_clicked" data-track-source="events_hero" class="btn hoverable" href={whatsappHref} target="_blank" rel="noopener">{hero.ctaQuote} <ArrowIcon dir="up-right" /></a>
-    <a class="btn hoverable" href="#incluye">{hero.ctaIncluded} <ArrowIcon dir="down" /></a>
+<section class="ev-hero">
+  <div class="ev-hero-title">
+    <div class="meta muted">{t.hero.eyebrow}</div>
+    <h1>{t.hero.heading}</h1>
   </div>
-  <div class="coord-strip" aria-hidden="true">
-    {hero.micro.map((m) => <span>{m}</span>)}
+  <div class="ev-hero-side">
+    <p>{t.hero.body}</p>
+    <a class="btn hoverable" href="#cotizar">{t.hero.cta} <ArrowIcon dir="down" /></a>
+  </div>
+  <div class="ev-hero-photo">
+    <img src="/images/personas-brindando-cafe-lattitude.webp" alt={t.hero.alt} width="1800" height="1200" fetchpriority="high" decoding="async" />
+    <div class="ev-photo-meta"><span class="pill">{t.hero.photoLabel}</span><span class="crosshair"><i></i></span></div>
+    <div class="ev-photo-ruler ruler" aria-hidden="true"></div>
   </div>
 </section>
 
-<section class="lab" id="incluye">
-  <div class="lab-grid">
+<section class="ev-menu">
+  <div class="ev-head">
     <div>
-      <div class="meta muted" style="margin-bottom:18px">{included.eyebrow}</div>
-      <h2>{included.heading}</h2>
-      <p class="lab-note">{included.note}</p>
+      <div class="meta muted">{t.menu.eyebrow}</div>
+      <h2>{t.menu.heading}</h2>
     </div>
-    <div class="lab-list">
-      {included.rows.map((row) => (
-        <div class="lab-row">
-          <strong>{row.title}</strong>
-          <div class="mini">
-            <span class="meta muted">{row.tag}</span>
-            {row.icon === "star" && <span class="star"><i></i></span>}
-            {row.icon === "crosshair" && <span class="crosshair"><i></i></span>}
-            {row.icon === "arrow" && <ArrowIcon dir="up-right" />}
-          </div>
+    <p>{t.menu.body}</p>
+  </div>
+  <div class="ev-drinks">
+    {t.menu.items.map((d, i) => (
+      <figure class="ev-drink">
+        <div class="ev-drink-img">
+          <img src={d.img} alt={d.name} width={d.w} height={d.h} loading="lazy" decoding="async" />
+        </div>
+        <figcaption>
+          <span class="meta muted">{String(i + 1).padStart(2, "0")} / {d.tag}</span>
+          <strong>{d.name}</strong>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<section class="ev-spec">
+  <div class="ev-spec-grid">
+    <div>
+      <div class="meta">{t.spec.eyebrow}</div>
+      <h2>{t.spec.heading}</h2>
+      <div class="ev-spec-micro" aria-hidden="true"><span class="star"><i></i></span><span class="crosshair"><i></i></span></div>
+    </div>
+    <dl>
+      {t.spec.rows.map((r) => (
+        <div class="ev-spec-row">
+          <dt class="meta">{r.k}</dt>
+          <dd>{r.v}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   </div>
 </section>
 
-<section class="founder-section">
-  <div class="meta muted eyebrow">{formats.eyebrow}</div>
-  <h2 class="events-formats-heading">{formats.heading}</h2>
-  <div class="communities-grid">
-    {formats.items.map((item) => (
-      <div class="community-card">
-        <div class="community-card-top">
-          <span class="meta muted">{item.kind}</span>
+<section class="ev-quote" id="cotizar">
+  <div class="ev-quote-grid">
+    <div>
+      <div class="meta muted">{t.quote.eyebrow}</div>
+      <h2>{t.quote.heading}</h2>
+      <p>{t.quote.body}</p>
+    </div>
+    <form class="ev-form" id="evForm" data-wa={WA_NUMBER} data-intro={t.quote.waIntro} data-l-type={t.quote.waType} data-l-guests={t.quote.waGuests} data-l-date={t.quote.waDate} data-l-place={t.quote.waPlace} data-pending={t.quote.pending}>
+      <fieldset>
+        <legend class="meta">{t.quote.typeLabel}</legend>
+        <div class="ev-chips">
+          {t.quote.types.map((ty, i) => (
+            <label class="ev-chip hoverable"><input type="radio" name="type" value={ty} checked={i === 0} /><span>{ty}</span></label>
+          ))}
         </div>
-        <h3>{item.name}</h3>
-        <p class="muted">{item.body}</p>
-        <div class="coord-strip" aria-hidden="true">
-          {item.tags.map((t) => <span>{t}</span>)}
+      </fieldset>
+      <fieldset>
+        <legend class="meta">{t.quote.guestsLabel}</legend>
+        <div class="ev-chips">
+          {t.quote.guests.map((g, i) => (
+            <label class="ev-chip hoverable"><input type="radio" name="guests" value={g} checked={i === 1} /><span>{g}</span></label>
+          ))}
         </div>
+      </fieldset>
+      <div class="ev-fields">
+        <label class="ev-field">
+          <span class="meta">{t.quote.dateLabel}</span>
+          <input type="date" name="date" />
+        </label>
+        <label class="ev-field">
+          <span class="meta">{t.quote.placeLabel}</span>
+          <input type="text" name="place" placeholder={t.quote.placePlaceholder} autocomplete="off" />
+        </label>
       </div>
-    ))}
+      <button type="submit" class="btn hoverable" data-track="events_quote_clicked" data-track-source="events_form">{t.quote.submit} <ArrowIcon dir="up-right" /></button>
+    </form>
   </div>
 </section>
 
-<section class="people">
-  <div class="people-grid">
-    <div class="people-image events-photo" style="aspect-ratio:4/5">
-      <img src="/images/barista-lattitude-cafe-especialidad.webp" alt={steps.alt} width="1800" height="1200" loading="lazy" decoding="async" />
-      <div class="inside"><span class="pill">{steps.pill}</span><span class="crosshair"><i></i></span></div>
-    </div>
-    <div class="people-copy">
-      <div class="meta" style="color:#888">{steps.eyebrow}</div>
-      <h2>{steps.heading}</h2>
-      <ol class="events-steps">
-        {steps.steps.map((s) => (
-          <li>
-            <span class="meta muted">{s.n}</span>
-            <div>
-              <strong>{s.title}</strong>
-              <p>{s.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </div>
+<section class="ev-closing" aria-hidden="true">
+  <div class="ruler"></div>
+  <p>{t.closing}</p>
+  <div class="meta muted">21°01'11.6"N / 89°34'16.2"W</div>
 </section>
 
-<section class="faq">
-  <div class="faq-top">
-    <div class="meta muted" style="margin-bottom:18px">{faq.eyebrow}</div>
-    <h2>{faq.heading}</h2>
-  </div>
-  <div class="faq-list">
-    {faq.items.map((item) => (
-      <div class="faq-row">
-        <strong>{item.q}</strong>
-        <p>{item.a}</p>
-      </div>
-    ))}
-  </div>
-</section>
-
-<script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
-
-<section class="founders-closing">
-  <h2>{closing.heading}</h2>
-  <p>{closing.supporting}</p>
-  <div class="hero-actions">
-    <a data-track="events_quote_clicked" data-track-source="events_closing" class="btn hoverable" href={whatsappHref} target="_blank" rel="noopener">{closing.ctaQuote} <ArrowIcon dir="up-right" /></a>
-    <a data-track="instagram_clicked" data-track-source="events" class="btn hoverable" href={instagramHref} target="_blank" rel="noopener">{closing.ctaInstagram} <ArrowIcon dir="up-right" /></a>
-  </div>
-</section>
+<script>
+  const form = document.getElementById("evForm") as HTMLFormElement | null;
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const d = form.dataset;
+    const fd = new FormData(form);
+    const val = (k: string) => String(fd.get(k) ?? "").trim() || d.pending!;
+    let date = String(fd.get("date") ?? "");
+    if (date) {
+      const [y, m, day] = date.split("-").map(Number);
+      date = new Date(y, m - 1, day).toLocaleDateString(document.documentElement.lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    const msg = [
+      d.intro,
+      `${d.lType}: ${val("type")}`,
+      `${d.lGuests}: ${val("guests")}`,
+      `${d.lDate}: ${date || d.pending}`,
+      `${d.lPlace}: ${val("place")}`,
+    ].join("\n");
+    window.open(`https://wa.me/${d.wa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  });
+</script>
 
 <style>
-  .events-formats-heading{margin-bottom:clamp(36px,4vw,56px)}
-  .events-photo img{width:100%;height:100%;object-fit:cover}
-  /* steps sit on the black .people band */
-  .events-steps{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.5)}
-  .events-steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-  .events-steps li .meta{padding-top:5px;color:#888}
-  .events-steps strong{display:block;font-size:clamp(19px,1.7vw,24px);letter-spacing:-.03em}
-  .events-steps p{margin:6px 0 0;color:#bdbdbd;font-size:17px;line-height:1.5}
+  .ev-hero{
+    display:grid;grid-template-columns:1.5fr 1fr;column-gap:clamp(32px,5vw,80px);row-gap:clamp(40px,4.5vw,64px);align-items:end;
+    padding:clamp(150px,13vw,190px) var(--pad) clamp(70px,8vw,120px);
+  }
+  .ev-hero h1{margin:18px 0 0;font-size:clamp(52px,8vw,132px);line-height:.88;letter-spacing:-.065em}
+  .ev-hero-side p{color:var(--secondary);font-size:clamp(18px,1.6vw,22px);line-height:1.5;letter-spacing:-.025em;max-width:460px;margin:0 0 30px}
+  .ev-hero-photo{grid-column:1 / -1;position:relative;aspect-ratio:21/9;overflow:hidden;border-radius:4px 100px 4px 42px}
+  .ev-hero-photo img{width:100%;height:100%;object-fit:cover}
+  .ev-photo-meta{position:absolute;left:18px;right:18px;top:18px;display:flex;justify-content:space-between;color:#fff}
+  .ev-photo-meta .pill{background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .ev-photo-meta .crosshair{filter:drop-shadow(0 0 3px rgba(0,0,0,.85))}
+  .ev-photo-ruler{position:absolute;left:18px;right:18px;bottom:18px;color:#fff;filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+
+  .ev-menu{padding:clamp(90px,11vw,170px) var(--pad);background:var(--soft);border-top:1px solid var(--line)}
+  .ev-head{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(40px,5vw,72px)}
+  .ev-head h2,.ev-spec h2,.ev-quote h2{margin:18px 0 0;font-size:clamp(48px,6.6vw,104px);line-height:.9;letter-spacing:-.06em}
+  .ev-head p{margin:0;color:var(--secondary);font-size:clamp(18px,1.6vw,22px);line-height:1.5;max-width:460px}
+  .ev-drinks{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,32px)}
+  .ev-drink{margin:0}
+  .ev-drink-img{aspect-ratio:4/5;overflow:hidden;border-radius:4px}
+  .ev-drink-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+  .ev-drink:hover img{transform:scale(1.04)}
+  .ev-drink figcaption{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #000;margin-top:16px}
+  .ev-drink strong{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.04em}
+
+  .ev-spec{background:#0a0a0a;color:#fff;padding:clamp(100px,12vw,180px) var(--pad)}
+  .ev-spec-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:8vw}
+  .ev-spec .meta{color:#9a9a9a}
+  .ev-spec-micro{display:flex;gap:18px;margin-top:40px;color:#fff}
+  .ev-spec dl{margin:0;border-top:1px solid rgba(255,255,255,.5)}
+  .ev-spec-row{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+  .ev-spec dd{margin:0;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.03em}
+
+  .ev-quote{padding:clamp(100px,12vw,180px) var(--pad)}
+  .ev-quote-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:8vw}
+  .ev-quote p{color:var(--secondary);line-height:1.5;max-width:420px;margin:26px 0 0}
+  .ev-form{display:flex;flex-direction:column;gap:34px;border-top:1px solid #000;padding-top:30px}
+  .ev-form fieldset{border:0;margin:0;padding:0}
+  .ev-form legend,.ev-field .meta{margin-bottom:14px;display:block;color:var(--secondary)}
+  .ev-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .ev-chip input{position:absolute;opacity:0;pointer-events:none}
+  .ev-chip span{
+    display:inline-block;border:1px solid rgba(0,0,0,.35);border-radius:999px;padding:10px 15px;
+    font-size:15px;letter-spacing:-.015em;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease);
+  }
+  .ev-chip:hover span{border-color:#000}
+  .ev-chip input:checked + span{background:#000;color:#fff;border-color:#000}
+  .ev-chip input:focus-visible + span{outline:2px solid #000;outline-offset:2px}
+  .ev-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .ev-field input{
+    width:100%;border:0;border-bottom:1px solid #000;border-radius:0;background:transparent;
+    padding:10px 0;font:inherit;font-size:18px;letter-spacing:-.02em;color:inherit;
+  }
+  .ev-field input:focus{outline:none;border-bottom-width:2px}
+  .ev-form .btn{align-self:flex-start;cursor:pointer;font-family:inherit;color:inherit}
+
+  .ev-closing{padding:0 var(--pad) clamp(80px,9vw,130px);text-align:center}
+  .ev-closing p{margin:56px 0 18px;font-size:clamp(34px,4.6vw,72px);font-weight:700;line-height:.95;letter-spacing:-.06em}
+
+  @media (max-width:900px){
+    .ev-hero-photo{aspect-ratio:4/5}
+    .ev-hero,.ev-head,.ev-spec-grid,.ev-quote-grid,.ev-fields{grid-template-columns:1fr}
+    .ev-hero{padding-top:120px;row-gap:26px}
+    .ev-hero-side{margin-bottom:14px}
+    .ev-drinks{grid-template-columns:1fr 1fr}
+    .ev-spec-row{grid-template-columns:1fr;gap:6px}
+  }
 </style>
