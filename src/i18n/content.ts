@@ -1782,7 +1782,7 @@ export const events = {
       items: [
         { name: "Dirty horchata", tag: "SIGNATURE", img: "/images/dirty-horchata.webp", w: 1086, h: 1448 },
         { name: "Orange tonic", tag: "SIGNATURE", img: "/images/orange-tonic.webp", w: 1130, h: 1392 },
-        { name: "Matcha horchata", tag: "MATCHA", img: "/images/matcha-horchata.webp", w: 1082, h: 1453 },
+        { name: "Iced mocha", tag: "COCOA", img: "/images/protein-mocha.webp", w: 1087, h: 1447 },
         { name: "Vanilla cold brew latte", tag: "COLD", img: "/images/vanilla-coldbrew-latte.webp", w: 1086, h: 1448 },
         { name: "Mango lychee refresher", tag: "NO COFFEE", img: "/images/mango-lychee-refresher.webp", w: 1132, h: 1390 },
         { name: "Flat white", tag: "CLASSIC", img: "/images/flat-white.webp", w: 1500, h: 1280 },
@@ -1840,7 +1840,7 @@ export const events = {
       items: [
         { name: "Dirty horchata", tag: "FIRMA", img: "/images/dirty-horchata.webp", w: 1086, h: 1448 },
         { name: "Orange tonic", tag: "FIRMA", img: "/images/orange-tonic.webp", w: 1130, h: 1392 },
-        { name: "Matcha horchata", tag: "MATCHA", img: "/images/matcha-horchata.webp", w: 1082, h: 1453 },
+        { name: "Moka frío", tag: "CACAO", img: "/images/protein-mocha.webp", w: 1087, h: 1447 },
         { name: "Vanilla cold brew latte", tag: "FRÍO", img: "/images/vanilla-coldbrew-latte.webp", w: 1086, h: 1448 },
         { name: "Mango lychee refresher", tag: "SIN CAFÉ", img: "/images/mango-lychee-refresher.webp", w: 1132, h: 1390 },
         { name: "Flat white", tag: "CLÁSICO", img: "/images/flat-white.webp", w: 1500, h: 1280 },
