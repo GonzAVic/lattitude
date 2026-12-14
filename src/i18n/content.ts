@@ -1775,9 +1775,10 @@ export const events = {
       alt: "People toasting with Lattitude Coffee drinks",
     },
     menu: {
-      eyebrow: "BAR MENU",
+      eyebrow: "SUGGESTED MENU",
       heading: "What gets served.",
-      body: "A short menu, made to order. We pick it with you.",
+      body: "Some of the drinks people ask for most. They're a starting point: we build the final menu with you and adjust it to your event.",
+      cta: "See the full menu",
       items: [
         { name: "Dirty horchata", tag: "SIGNATURE", img: "/images/dirty-horchata.webp", w: 1086, h: 1448 },
         { name: "Orange tonic", tag: "SIGNATURE", img: "/images/orange-tonic.webp", w: 1130, h: 1392 },
@@ -1788,16 +1789,13 @@ export const events = {
       ],
     },
     spec: {
-      eyebrow: "SPEC SHEET",
-      heading: "The bar, in data.",
+      eyebrow: "HOW IT WORKS",
+      heading: "Four steps.",
       rows: [
-        { k: "Team", v: "Baristas from Lattitude" },
-        { k: "Equipment", v: "Espresso machine, grinder, bar" },
-        { k: "Menu", v: "Coffee, matcha, signature drinks, no-coffee options" },
-        { k: "Cups", v: "Lattitude branded" },
-        { k: "You provide", v: "Space for the bar and a power outlet" },
-        { k: "Coverage", v: "Mérida and surrounding area" },
-        { k: "Booking", v: "Deposit holds the date" },
+        { k: "Tell us", v: "Date, place and guests. We send your quote on WhatsApp." },
+        { k: "Pick the menu", v: "We start from the suggested menu and adjust it: with or without coffee, hot or iced." },
+        { k: "Hold the date", v: "A deposit reserves the day." },
+        { k: "We serve", v: "We set up beforehand, serve during your event and pack up after. You only need space and a power outlet." },
       ],
     },
     quote: {
@@ -1835,9 +1833,10 @@ export const events = {
       alt: "Personas brindando con bebidas de Lattitude Coffee",
     },
     menu: {
-      eyebrow: "MENÚ DE BARRA",
+      eyebrow: "MENÚ SUGERIDO",
       heading: "Lo que se sirve.",
-      body: "Un menú corto, preparado al momento. Lo elegimos contigo.",
+      body: "Algunas de las bebidas que más se piden. Son un punto de partida: el menú final lo armamos contigo y se ajusta a tu evento.",
+      cta: "Ver el menú completo",
       items: [
         { name: "Dirty horchata", tag: "FIRMA", img: "/images/dirty-horchata.webp", w: 1086, h: 1448 },
         { name: "Orange tonic", tag: "FIRMA", img: "/images/orange-tonic.webp", w: 1130, h: 1392 },
@@ -1848,16 +1847,13 @@ export const events = {
       ],
     },
     spec: {
-      eyebrow: "FICHA TÉCNICA",
-      heading: "La barra, en datos.",
+      eyebrow: "CÓMO FUNCIONA",
+      heading: "Cuatro pasos.",
       rows: [
-        { k: "Equipo", v: "Baristas de Lattitude" },
-        { k: "Material", v: "Máquina de espresso, molino, barra" },
-        { k: "Menú", v: "Café, matcha, bebidas firma, opciones sin café" },
-        { k: "Vasos", v: "Con marca Lattitude" },
-        { k: "Tú pones", v: "Espacio para la barra y un contacto eléctrico" },
-        { k: "Cobertura", v: "Mérida y alrededores" },
-        { k: "Reserva", v: "Un anticipo aparta la fecha" },
+        { k: "Cuéntanos", v: "Fecha, lugar e invitados. Te mandamos la cotización por WhatsApp." },
+        { k: "Elige el menú", v: "Partimos del menú sugerido y lo ajustamos: con o sin café, frío o caliente." },
+        { k: "Aparta la fecha", v: "Un anticipo reserva el día." },
+        { k: "Servimos", v: "Montamos antes, servimos durante tu evento y desmontamos al final. Tú solo pones el espacio y un contacto eléctrico." },
       ],
     },
     quote: {

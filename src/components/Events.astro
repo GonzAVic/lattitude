@@ -1,6 +1,6 @@
 ---
 import ArrowIcon from "./ArrowIcon.astro";
-import { events, type Locale } from "../i18n/content";
+import { events, localePath, type Locale } from "../i18n/content";
 
 interface Props {
   lang: Locale;
@@ -34,7 +34,10 @@ const WA_NUMBER = "529999556212";
       <div class="meta muted">{t.menu.eyebrow}</div>
       <h2>{t.menu.heading}</h2>
     </div>
-    <p>{t.menu.body}</p>
+    <div class="ev-head-side">
+      <p>{t.menu.body}</p>
+      <a class="btn hoverable" href={localePath(lang, "/menu/")} data-track="menu_clicked" data-track-source="events_menu">{t.menu.cta} <ArrowIcon dir="right" /></a>
+    </div>
   </div>
   <div class="ev-drinks">
     {t.menu.items.map((d, i) => (
@@ -52,21 +55,22 @@ const WA_NUMBER = "529999556212";
 </section>
 
 <section class="ev-spec">
-  <div class="ev-spec-grid">
+  <div class="ev-spec-top">
     <div>
       <div class="meta">{t.spec.eyebrow}</div>
       <h2>{t.spec.heading}</h2>
-      <div class="ev-spec-micro" aria-hidden="true"><span class="star"><i></i></span><span class="crosshair"><i></i></span></div>
     </div>
-    <dl>
-      {t.spec.rows.map((r) => (
-        <div class="ev-spec-row">
-          <dt class="meta">{r.k}</dt>
-          <dd>{r.v}</dd>
-        </div>
-      ))}
-    </dl>
+    <div class="ev-spec-micro" aria-hidden="true"><span class="star"><i></i></span><span class="crosshair"><i></i></span></div>
   </div>
+  <ol class="ev-steps">
+    {t.spec.rows.map((r, i) => (
+      <li>
+        <span class="meta">{String(i + 1).padStart(2, "0")}</span>
+        <strong>{r.k}</strong>
+        <p>{r.v}</p>
+      </li>
+    ))}
+  </ol>
 </section>
 
 <section class="ev-quote" id="cotizar">
@@ -154,6 +158,7 @@ const WA_NUMBER = "529999556212";
   .ev-menu{padding:clamp(90px,11vw,170px) var(--pad);background:var(--soft);border-top:1px solid var(--line)}
   .ev-head{display:grid;grid-template-columns:1fr 1fr;gap:6vw;align-items:end;margin-bottom:clamp(40px,5vw,72px)}
   .ev-head h2,.ev-spec h2,.ev-quote h2{margin:18px 0 0;font-size:clamp(48px,6.6vw,104px);line-height:.9;letter-spacing:-.06em}
+  .ev-head-side{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
   .ev-head p{margin:0;color:var(--secondary);font-size:clamp(18px,1.6vw,22px);line-height:1.5;max-width:460px}
   .ev-drinks{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,2.4vw,32px)}
   .ev-drink{margin:0}
@@ -163,13 +168,15 @@ const WA_NUMBER = "529999556212";
   .ev-drink figcaption{display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid #000;margin-top:16px}
   .ev-drink strong{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.04em}
 
-  .ev-spec{background:#0a0a0a;color:#fff;padding:clamp(100px,12vw,180px) var(--pad)}
-  .ev-spec-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:8vw}
+  .ev-spec{background:#0a0a0a;color:#fff;padding:clamp(70px,8vw,120px) var(--pad)}
   .ev-spec .meta{color:#9a9a9a}
-  .ev-spec-micro{display:flex;gap:18px;margin-top:40px;color:#fff}
-  .ev-spec dl{margin:0;border-top:1px solid rgba(255,255,255,.5)}
-  .ev-spec-row{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-  .ev-spec dd{margin:0;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.03em}
+  .ev-spec-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(36px,4vw,56px)}
+  .ev-spec h2{font-size:clamp(40px,4.6vw,72px)}
+  .ev-spec-micro{display:flex;gap:18px;color:#fff}
+  .ev-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,2.4vw,36px)}
+  .ev-steps li{border-top:1px solid rgba(255,255,255,.5);padding-top:18px;display:flex;flex-direction:column;gap:10px}
+  .ev-steps strong{font-size:clamp(20px,1.8vw,26px);letter-spacing:-.04em}
+  .ev-steps p{margin:0;color:#bdbdbd;font-size:15px;line-height:1.55}
 
   .ev-quote{padding:clamp(100px,12vw,180px) var(--pad)}
   .ev-quote-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:8vw}
@@ -199,10 +206,14 @@ const WA_NUMBER = "529999556212";
 
   @media (max-width:900px){
     .ev-hero-photo{aspect-ratio:4/5}
-    .ev-hero,.ev-head,.ev-spec-grid,.ev-quote-grid,.ev-fields{grid-template-columns:1fr}
+    .ev-hero,.ev-head,.ev-quote-grid,.ev-fields{grid-template-columns:1fr}
     .ev-hero{padding-top:120px;row-gap:26px}
     .ev-hero-side{margin-bottom:14px}
     .ev-drinks{grid-template-columns:1fr 1fr}
-    .ev-spec-row{grid-template-columns:1fr;gap:6px}
+    .ev-steps{grid-template-columns:1fr 1fr;row-gap:32px}
+  }
+  @media (max-width:560px){
+    .ev-steps{grid-template-columns:1fr;row-gap:26px}
+    .ev-spec-micro{display:none}
   }
 </style>
