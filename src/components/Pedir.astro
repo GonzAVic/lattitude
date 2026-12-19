@@ -34,6 +34,9 @@ const cardHref = localePath("es", "/lealtad/");
         {sec.title}<span class="pd-tab-n" data-pd-tab-n hidden>0</span>
       </button>
     ))}
+    <button type="button" role="tab" class="hoverable" id="pd-tab-notas" aria-controls="notas" aria-selected="false" tabindex="-1" data-pd-tab="notas">
+      Notas<span class="pd-tab-n" data-pd-tab-n hidden>•</span>
+    </button>
   </div>
 
   {sections.map((sec, i) => (
@@ -71,7 +74,7 @@ const cardHref = localePath("es", "/lealtad/");
     </section>
   ))}
 
-  <section class="menu-section pd-notes">
+  <section class="menu-section pd-notes pd-panel" id="notas" role="tabpanel" aria-labelledby="pd-tab-notas" data-pd-panel="notas">
     <div class="menu-section-head">
       <h2>Notas</h2>
       <span class="meta muted">04 / Para el barista</span>
@@ -179,10 +182,11 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-avatar :global(svg){display:block;width:100%;height:100%}
   .pd-member .btn{margin-top:20px}
 
-  .pd-tabs{position:sticky;top:76px;z-index:20;display:flex;gap:6px;padding:10px var(--pad);background:#fff;border-block:1px solid var(--line)}
+  .pd-tabs{position:sticky;top:76px;z-index:20;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:10px var(--pad);background:#fff;border-block:1px solid var(--line)}
   /* pegado bajo la nav transparente: pinta blanco hacia arriba para que no se vea nada detrás */
   .pd-tabs.is-stuck{box-shadow:0 -100px 0 100px #fff}
-  .pd-tabs [role=tab]{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid #000;border-radius:999px;background:#fff;color:#000;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;cursor:pointer}
+  .pd-tabs [role=tab]{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 9px;border:1px solid #000;border-radius:999px;background:#fff;color:#000;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;cursor:pointer}
+  .pd-tabs::-webkit-scrollbar{display:none}
   .pd-tabs [role=tab][aria-selected=true]{background:#000;color:#fff}
   .pd-tab-n{min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:inline-grid;place-items:center;background:#000;color:#fff;font-size:10px;letter-spacing:0}
   .pd-tab-n[hidden]{display:none}
@@ -375,6 +379,7 @@ const cardHref = localePath("es", "/lealtad/");
         if (d) selectTab(tabs[(i + d + tabs.length) % tabs.length].dataset.pdTab!, true);
       });
     });
+    $("[data-pd-notes]").addEventListener("input", () => refresh()); // punto en el tab Notas
     const stuck = () => tabBar.classList.toggle("is-stuck", tabBar.getBoundingClientRect().top <= 77);
     addEventListener("scroll", stuck, { passive: true }); stuck();
 
@@ -474,6 +479,11 @@ const cardHref = localePath("es", "/lealtad/");
         $("[data-pd-n]", el).textContent = String(n);
       }
       for (const t of tabs) {
+        if (t.dataset.pdTab === "notas") {
+          const has = !!$<HTMLTextAreaElement>("[data-pd-notes]").value.trim();
+          $("[data-pd-tab-n]", t).hidden = !has;
+          continue;
+        }
         const n = items.filter((el) => el.closest("[data-pd-panel]")!.id === t.dataset.pdTab).reduce((a, el) => a + (qty.get(el.dataset.pdItem!) ?? 0), 0);
         const badge = $("[data-pd-tab-n]", t);
         badge.textContent = String(n); badge.hidden = n === 0;
