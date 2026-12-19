@@ -1,0 +1,16 @@
+# systemd: arranca el agente al encender la Pi y lo reinicia si falla.
+# sudo cp lattitude-impresora.service /etc/systemd/system/ && sudo systemctl enable --now lattitude-impresora
+[Unit]
+Description=Lattitude · impresora de barra
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=barra
+WorkingDirectory=/home/barra/printer-agent
+ExecStart=/home/barra/printer-agent/.venv/bin/python agent.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

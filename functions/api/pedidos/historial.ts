@@ -1,0 +1,31 @@
+// Pedidos en la cafetería (2026-12-18). POST /api/pedidos/historial — "Tus pedidos" en /pedir/.
+// { card } (o la cookie lt_card)  →  { orders: [{ number, day, time, status, items: [{ id, name, n, available }] }] }
+// La tarjeta se revisa con Lomu: cada quien ve solo sus pedidos (por su código de tarjeta).
+// `available` dice si ese producto sigue en el menú, para "Pedir lo mismo".
+import { json, sameOrigin } from "../../../src/lib/longitude-server";
+import { TZ } from "../../../src/lib/longitude-rules";
+import { HISTORY, cardFromRequest, findItem, verifyCard, type OrderItem, type PedidosCtx } from "../../../src/lib/pedidos";
+
+const merida = (utc: string) =>
+  new Intl.DateTimeFormat("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(`${utc.replace(" ", "T")}Z`));
+
+export async function onRequestPost({ request, env }: PedidosCtx) {
+  if (!sameOrigin(request)) return json(403, { error: "forbidden" });
+  const b = await request.json().catch(() => null);
+  const member = await verifyCard(env, cardFromRequest(request, b));
+  if (!member || member === "no_avatar") return json(401, { error: "card" });
+
+  const { results } = await env.DB.prepare(
+    `SELECT number, day, status, items, created_at FROM orders WHERE member_code = ?1 ORDER BY id DESC LIMIT ?2`,
+  ).bind(member.code, HISTORY).all<{ number: number; day: string; status: string; items: string; created_at: string }>();
+
+  return json(200, {
+    orders: results.map((o) => ({
+      number: o.number,
+      day: o.day,
+      time: merida(o.created_at),
+      status: o.status,
+      items: (JSON.parse(o.items) as OrderItem[]).map((i) => ({ id: i.id, name: i.name, n: i.n, available: !!findItem(i.id) })),
+    })),
+  });
+}

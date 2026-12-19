@@ -1,0 +1,10 @@
+---
+// Pedir en la cafetería (2026-12-18): menú con pedido, tarjeta de lealtad y ticket impreso en barra.
+// Sin enlaces desde el sitio, noindex y fuera del sitemap mientras se prueba; se llega por el QR de las mesas.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Pedir from "../components/Pedir.astro";
+---
+
+<BaseLayout lang="es" path="/pedir/" title="Pedir en barra — Lattitude Coffee" description="Pide desde tu mesa con tu tarjeta de lealtad, paga en barra y te llamamos por tu nombre." noindex singleLocale pageType="order">
+  <Pedir />
+</BaseLayout>

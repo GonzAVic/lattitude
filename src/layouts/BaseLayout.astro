@@ -14,11 +14,13 @@ interface Props {
   path?: string;
   /** Unlisted pages: kept out of search engines. Still reachable by direct link. */
   noindex?: boolean;
+  /** Page that exists only in Spanish (e.g. /pedir/): no auto-redirect to /en/, no hreflang, and the language switch goes to the English menu. */
+  singleLocale?: boolean;
   /** Analytics page type (Mixpanel super property); derived from `path` when omitted. */
   pageType?: string;
 }
 
-const { lang, title, description, path = "/", noindex = false, pageType: pageTypeProp } = Astro.props;
+const { lang, title, description, path = "/", noindex = false, singleLocale = false, pageType: pageTypeProp } = Astro.props;
 // Analytics: one stable page type per page (Mixpanel `page_type` super property).
 const PAGE_TYPES: Record<string, string> = {
   "/": "home", "/menu/": "menu", "/lealtad/": "loyalty", "/about/": "about", "/communities/": "communities", "/eventos/": "events",
@@ -112,7 +114,7 @@ const jsonLd = {
       })();
     </script>
 
-    <script define:vars={{ lang, enPath: localePath("en", path) }}>
+    <script define:vars={{ lang, singleLocale, enPath: localePath("en", path) }}>
       (function () {
         try {
           var stored = localStorage.getItem("lattitude-lang");
@@ -122,7 +124,7 @@ const jsonLd = {
           // switcher, or a search engine) is respected as-is and never bounced.
           // Runs first, before any other tag, so a redirect aborts the page
           // before it requests fonts or other assets for the wrong locale.
-          if (lang === "es") {
+          if (lang === "es" && !singleLocale) {
             var browserLang = (navigator.language || "es").slice(0, 2).toLowerCase();
             if (browserLang !== "es") {
               localStorage.setItem("lattitude-lang", "en");
@@ -130,7 +132,8 @@ const jsonLd = {
               return;
             }
           }
-          localStorage.setItem("lattitude-lang", lang);
+          // A Spanish-only page doesn't decide the visitor's language for the rest of the site.
+          if (!singleLocale) localStorage.setItem("lattitude-lang", lang);
         } catch (e) {}
       })();
     </script>
@@ -162,9 +165,9 @@ const jsonLd = {
     <slot name="head" />
 
     <link rel="canonical" href={canonicalURL} />
-    <link rel="alternate" hreflang="es" href={esURL} />
-    <link rel="alternate" hreflang="en" href={enURL} />
-    <link rel="alternate" hreflang="x-default" href={esURL} />
+    {!singleLocale && <link rel="alternate" hreflang="es" href={esURL} />}
+    {!singleLocale && <link rel="alternate" hreflang="en" href={enURL} />}
+    {!singleLocale && <link rel="alternate" hreflang="x-default" href={esURL} />}
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -211,7 +214,7 @@ const jsonLd = {
   </head>
   <body>
     <CursorRail />
-    <NavOverlay lang={lang} path={path} />
+    <NavOverlay lang={lang} path={singleLocale ? "/menu/" : path} />
 
     <main id="top">
       <slot />

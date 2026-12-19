@@ -1,0 +1,449 @@
+---
+// Pedir en la cafetería (2026-12-18). El cliente, ya en Lattitude, pide desde su celular con su
+// tarjeta de lealtad, paga en barra y la Raspberry Pi de la barra imprime el ticket con su avatar.
+// Mismo menú y misma estética que /menu/; el pedido va a /api/pedidos (functions/api/pedidos).
+// Solo en español por ahora; noindex y fuera del sitemap mientras se prueba.
+import ArrowIcon from "./ArrowIcon.astro";
+import { menuSections, menuExtras, localePath } from "../i18n/content";
+import { CATALOG, MAX_ITEMS } from "../lib/pedidos";
+
+const sections = menuSections.es;
+const extras = menuExtras.es;
+const idOf = (secId: string, name: string) => CATALOG.find((c) => c.section === secId && c.name === name)!.id;
+
+const LOMU_API = (import.meta.env.PUBLIC_LOMU_API ?? "https://lomustudio.com").replace(/\/$/, "");
+const LOMU_SLUG = import.meta.env.PUBLIC_LOMU_SLUG ?? "lattitude-coffee";
+const apiBase = `${LOMU_API}/api/lealtad/${LOMU_SLUG}`;
+const cardHref = localePath("es", "/lealtad/");
+---
+
+<div class="pd" data-pd data-api={apiBase} data-max={MAX_ITEMS}>
+  <!-- Hero: quién pide (avatar y nombre de la tarjeta de lealtad de este celular) -->
+  <section class="founders-hero menu-hero pd-hero pd-member" data-pd-member data-state="loading" aria-live="polite">
+    <div class="pd-avatar" data-pd-avatar aria-hidden="true"></div>
+    <div class="meta muted" data-pd-member-label>Pedir / Buscando tu tarjeta</div>
+    <h1 data-pd-member-name>Un momento…</h1>
+    <p data-pd-member-note hidden></p>
+    <a class="btn hoverable" data-pd-member-cta href={cardHref} hidden>Sacar mi tarjeta <ArrowIcon dir="right" /></a>
+  </section>
+
+  <!-- Tabs del menú: siempre visibles arriba (sticky) -->
+  <div class="pd-tabs" role="tablist" aria-label="Menú" data-pd-tabs>
+    {sections.map((sec, i) => (
+      <button type="button" role="tab" class="hoverable" id={`pd-tab-${sec.id}`} aria-controls={sec.id} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-pd-tab={sec.id}>
+        {sec.title}<span class="pd-tab-n" data-pd-tab-n hidden>0</span>
+      </button>
+    ))}
+  </div>
+
+  {sections.map((sec, i) => (
+    <section class:list={["menu-section pd-panel", { "is-active": i === 0 }]} id={sec.id} role="tabpanel" aria-labelledby={`pd-tab-${sec.id}`} data-pd-panel={sec.id}>
+      <div class="menu-section-head">
+        <img src={sec.symbol} alt="" width="44" height="44" loading="lazy" />
+        <h2>{sec.title}</h2>
+        <span class="meta muted">{sec.index} / {sec.note}</span>
+      </div>
+      <div class="menu-items">
+        {sec.items.map((it) => {
+          const id = idOf(sec.id, it.name);
+          return (
+            <article class="menu-item pd-item" data-pd-item={id} data-name={it.name} data-price={it.price}>
+              <div class="menu-item-top">
+                <h3>
+                  {it.name}
+                  {it.signature && <span class="star" role="img" aria-label={extras.signatureLabel} title={extras.signatureLabel}><i></i></span>}
+                </h3>
+                <span class="menu-price">${it.price}</span>
+              </div>
+              <p>{it.desc}</p>
+              <div class="pd-step" data-pd-step>
+                <button type="button" class="pd-add hoverable" data-pd-plus aria-label={`Agregar ${it.name}`}>Agregar <span aria-hidden="true">+</span></button>
+                <div class="pd-qty" data-pd-qty hidden>
+                  <button type="button" class="hoverable" data-pd-minus aria-label={`Quitar un ${it.name}`}>−</button>
+                  <output data-pd-n aria-live="polite">0</output>
+                  <button type="button" class="hoverable" data-pd-plus aria-label={`Agregar otro ${it.name}`}>+</button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  ))}
+
+  <section class="menu-section pd-notes">
+    <div class="menu-section-head">
+      <h2>Notas</h2>
+      <span class="meta muted">04 / Para el barista</span>
+    </div>
+    <label class="pd-notes-field">
+      <span class="meta muted">Leche, hielo, azúcar, extras</span>
+      <textarea data-pd-notes maxlength="140" rows="3" placeholder="Leche de avena, menos hielo, shot extra…"></textarea>
+    </label>
+    <p class="meta muted pd-notes-hint">{extras.milkNote} Los extras se cobran en barra.</p>
+  </section>
+
+  <!-- Historial: los últimos pedidos de esta tarjeta, con "Pedir lo mismo" -->
+  <section class="menu-section pd-history" data-pd-history hidden>
+    <div class="menu-section-head">
+      <h2>Tus pedidos</h2>
+      <span class="meta muted">05 / Para repetir</span>
+    </div>
+    <ol class="pd-history-list" data-pd-history-list></ol>
+  </section>
+
+  <!-- Barra fija: piezas, total y enviar -->
+  <div class="pd-bar" data-pd-bar>
+    <div>
+      <div class="meta muted" data-pd-count>0 piezas</div>
+      <strong data-pd-total>$0</strong>
+    </div>
+    <button type="button" class="btn pd-send hoverable" data-pd-send disabled>Enviar a barra <ArrowIcon dir="right" /></button>
+  </div>
+  <p class="pd-error" data-pd-error role="alert" hidden></p>
+
+  <!-- Confirmación: número del pedido y su estado -->
+  <div class="pd-done" data-pd-done hidden>
+    <div class="pd-done-inner">
+      <div class="meta muted">Pedido / En barra</div>
+      <div class="pd-done-number" data-pd-done-number>00</div>
+      <h2 data-pd-done-title>Pasa a pagar a la barra.</h2>
+      <p data-pd-done-status class="meta">Enviado · esperando la impresora</p>
+      <ul class="pd-done-items" data-pd-done-items></ul>
+      <button type="button" class="btn hoverable" data-pd-again>Hacer otro pedido <ArrowIcon dir="right" /></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Hero = la tarjeta: avatar grande y el nombre de quien pide */
+  /* Compacto para que los tabs queden above the fold en celular */
+  .pd-hero{display:flex;flex-direction:column;align-items:center;padding-top:clamp(96px,11vw,140px);padding-bottom:clamp(24px,3vw,40px)}
+  .pd-hero h1{margin-top:10px;font-size:clamp(44px,7vw,96px)}
+  .pd-hero p{margin-top:12px}
+  .pd-avatar{width:clamp(96px,12vw,128px);height:clamp(96px,12vw,128px);margin-bottom:16px;background:#f7f5f0;border-radius:50%;overflow:hidden}
+  .pd-avatar :global(svg){display:block;width:100%;height:100%}
+  .pd-member .btn{margin-top:20px}
+
+  .pd-tabs{position:sticky;top:76px;z-index:20;display:flex;gap:6px;padding:10px var(--pad);background:#fff;border-block:1px solid var(--line)}
+  /* pegado bajo la nav transparente: pinta blanco hacia arriba para que no se vea nada detrás */
+  .pd-tabs.is-stuck{box-shadow:0 -100px 0 100px #fff}
+  .pd-tabs [role=tab]{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid #000;border-radius:999px;background:#fff;color:#000;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;cursor:pointer}
+  .pd-tabs [role=tab][aria-selected=true]{background:#000;color:#fff}
+  .pd-tab-n{min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:inline-grid;place-items:center;background:#000;color:#fff;font-size:10px;letter-spacing:0}
+  .pd-tab-n[hidden]{display:none}
+  [aria-selected=true] .pd-tab-n{background:#fff;color:#000}
+  .pd-panel{display:none;border-top:0;padding-top:clamp(28px,4vw,48px);scroll-margin-top:140px}
+  .pd-panel.is-active{display:block}
+  .pd-panel .menu-section-head{display:none}
+  .pd-panel .menu-items{margin-top:0}
+  .pd-member [hidden]{display:none}
+  .pd-member[data-state="none"] .pd-avatar,.pd-member[data-state="offline"] .pd-avatar{display:none}
+  .pd-member[data-state="loading"] .pd-avatar{animation:pd-pulse 1.2s ease-in-out infinite}
+  @keyframes pd-pulse{50%{opacity:.5}}
+
+  .pd-history-list{list-style:none;margin:0;padding:0}
+  .pd-history-list :global(li){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+  .pd-history-list :global(.pd-h-items){font-size:18px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
+  .pd-history-list :global(.pd-h-meta){grid-column:1}
+  .pd-history-list :global(.pd-h-again){grid-column:2;grid-row:1 / span 2;min-height:36px;padding:0 12px;border:1px solid #000;background:none;color:#000;cursor:pointer;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  .pd-history-list :global(.pd-h-again:hover){background:#000;color:#fff}
+  .pd-history-list :global(.pd-h-again[disabled]){opacity:.35;pointer-events:none}
+  .pd-step{margin-top:12px;min-height:36px;display:flex}
+  .pd-item{padding:18px 0 20px}
+  .pd-item p{margin-top:6px}
+  .pd-add{min-height:36px;padding:0 12px;border:1px solid #000;background:none;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:10px;cursor:pointer;color:#000}
+  .pd-add:hover{background:#000;color:#fff}
+  .pd-add[hidden]{display:none}
+  /* El botón flotante de reseñas taparía "Enviar a barra". */
+  :global(.review-fab){display:none !important}
+  .pd-qty{display:inline-flex;align-items:stretch;border:1px solid #000}
+  .pd-qty[hidden]{display:none}
+  .pd-qty button{width:36px;min-height:36px;border:0;background:none;font-size:18px;cursor:pointer;color:#000}
+  .pd-qty button:hover{background:#000;color:#fff}
+  .pd-qty output{min-width:34px;display:grid;place-items:center;font-weight:700;font-variant-numeric:tabular-nums;border-inline:1px solid #000}
+  .pd-item.is-in{background:linear-gradient(#000,#000) left top/100% 2px no-repeat}
+
+  .pd-notes-field{display:block;margin-top:28px;max-width:640px}
+  .pd-notes-field textarea{display:block;width:100%;margin-top:8px;padding:14px;border:1px solid #000;border-radius:0;font:inherit;font-size:16px;resize:vertical}
+  .pd-notes-hint{margin-top:14px}
+  .pd{padding-bottom:140px} /* espacio para la barra fija */
+
+  .pd-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px var(--pad);background:#fff;border-top:1.5px solid #000}
+  .pd-bar strong{font-size:28px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .pd-send[disabled]{opacity:.35;pointer-events:none}
+  .pd-error.is-ok{border-color:#000;color:#000}
+  .pd-error{position:fixed;left:var(--pad);right:var(--pad);bottom:92px;z-index:41;margin:0;padding:12px 14px;background:#fff;border:1px solid #c0392b;color:#c0392b;font-size:14px;line-height:1.4}
+
+  .pd-done{position:fixed;inset:0;z-index:60;background:#fff;overflow:auto;display:flex;align-items:center;justify-content:center;padding:96px var(--pad) 48px}
+  .pd-done[hidden]{display:none}
+  .pd-done-inner{max-width:520px;width:100%}
+  .pd-done-number{font-size:clamp(120px,32vw,220px);font-weight:700;letter-spacing:-.07em;line-height:.85;margin-top:18px;font-variant-numeric:tabular-nums}
+  .pd-done h2{margin:22px 0 0;font-size:clamp(30px,6vw,44px);letter-spacing:-.05em;line-height:.95}
+  .pd-done [data-pd-done-status]{margin-top:16px}
+  .pd-done-items{list-style:none;margin:26px 0 30px;padding:0;border-top:1px solid #000}
+  .pd-done-items :global(li){display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600}
+
+  @media (prefers-reduced-motion:reduce){ .pd-member[data-state="loading"] .pd-avatar{animation:none} }
+</style>
+
+<script>
+  import { track } from "../scripts/analytics";
+
+  type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
+  type Card = { name: string; code: string; avatar: Avatar | null; savedAvatar?: Avatar | null };
+
+  const root = document.querySelector<HTMLElement>("[data-pd]");
+  if (root) {
+    const API = root.dataset.api!;
+    const MAX = Number(root.dataset.max) || 8;
+    const $ = <E extends Element = HTMLElement>(s: string, el: ParentNode = root) => el.querySelector<E>(s)!;
+    const $$ = <E extends Element = HTMLElement>(s: string, el: ParentNode = root) => [...el.querySelectorAll<E>(s)];
+    const CART_KEY = "lattitude-pedido";
+
+    // --- Tarjeta: el token vive en localStorage (y en la cookie lt_card, que también lee el servidor)
+    const cardToken = (): string | null => {
+      try {
+        const t = localStorage.getItem("lattitude-card");
+        if (t) return t;
+      } catch {}
+      const m = document.cookie.match(/(?:^|;\s*)lt_card=([^;]+)/);
+      try { return m ? decodeURIComponent(m[1]) : null; } catch { return null; }
+    };
+    const member = $("[data-pd-member]");
+    let cardOk = false;
+
+    function showMember(state: "ok" | "none" | "no_avatar" | "offline", card?: Card, svg?: string) {
+      member.dataset.state = state;
+      const label = $("[data-pd-member-label]"), name = $("[data-pd-member-name]"), note = $("[data-pd-member-note]"), cta = $<HTMLAnchorElement>("[data-pd-member-cta]");
+      note.hidden = true; cta.hidden = true;
+      if (state === "ok" && card) {
+        label.textContent = `Pedir / Tarjeta ${card.code}`;
+        name.textContent = `Hola, ${card.name.split(" ")[0]}.`;
+        note.textContent = "Eliges aquí, pagas en barra.";
+        note.hidden = false;
+        if (svg) $("[data-pd-avatar]").innerHTML = svg;
+        cardOk = true;
+        loadHistory();
+      } else if (state === "offline") {
+        label.textContent = "Pedir / Tarjeta guardada";
+        name.textContent = "Pide desde tu mesa.";
+        note.textContent = "Eliges aquí, pagas en barra.";
+        note.hidden = false;
+        cardOk = true;
+        loadHistory();
+      } else if (state === "no_avatar") {
+        label.textContent = "Pedir / Falta tu avatar";
+        name.textContent = card ? `Hola, ${card.name.split(" ")[0]}.` : "Falta tu avatar.";
+        note.textContent = "El ticket lleva tu avatar. Elígelo en tu tarjeta y regresa a pedir.";
+        note.hidden = false;
+        cta.innerHTML = cta.innerHTML.replace("Sacar mi tarjeta", "Elegir mi avatar");
+        cta.hidden = false;
+      } else {
+        label.textContent = "Pedir / En barra";
+        name.textContent = "Pide desde tu mesa.";
+        note.textContent = "Eliges aquí, pagas en barra. Para pedir necesitas tu tarjeta de lealtad.";
+        note.hidden = false;
+        cta.hidden = false;
+      }
+      refresh();
+    }
+
+    async function loadMember() {
+      // Solo para probar en local: /pedir/?tarjeta=dev entra con la tarjeta de prueba (Ana).
+      if (location.hostname === "localhost" && new URLSearchParams(location.search).get("tarjeta") === "dev") {
+        try { localStorage.setItem("lattitude-card", "dev"); } catch {}
+      }
+      const token = cardToken();
+      if (!token) return showMember("none");
+      const P = await import("../scripts/peeps");
+      if (token === "dev" && location.hostname === "localhost") {
+        const avatar = { head: "bun", face: "smile", facialHair: null, accessories: null };
+        return showMember("ok", { name: "Ana Pérez", code: "DEV001", avatar }, P.bustSvg(avatar));
+      }
+      try {
+        const res = await fetch(`${API}/tarjeta`, { headers: { Authorization: `Bearer ${token}` } });
+        if (res.status === 401 || res.status === 404) return showMember("none");
+        const data = (await res.json()) as { ok?: boolean; card?: Card };
+        const card = data.ok ? data.card : null;
+        if (!card) return showMember("offline");
+        const avatar = card.savedAvatar ?? card.avatar;
+        if (!avatar) return showMember("no_avatar", card);
+        showMember("ok", card, P.bustSvg(avatar));
+      } catch {
+        showMember("offline"); // el servidor revisa la tarjeta de todos modos al enviar
+      }
+    }
+
+    // --- Tabs del menú
+    const tabBar = $("[data-pd-tabs]");
+    const tabs = $$<HTMLButtonElement>("[data-pd-tab]");
+    function selectTab(id: string, focus = false) {
+      for (const t of tabs) {
+        const on = t.dataset.pdTab === id;
+        t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      }
+      for (const panel of $$("[data-pd-panel]")) panel.classList.toggle("is-active", panel.dataset.pdPanel === id);
+      // si ya bajó, regresa al inicio del menú para no quedar a media lista
+      if (tabBar.classList.contains("is-stuck")) $(`[data-pd-panel="${id}"]`).scrollIntoView({ block: "start" });
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => selectTab(t.dataset.pdTab!));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) selectTab(tabs[(i + d + tabs.length) % tabs.length].dataset.pdTab!, true);
+      });
+    });
+    const stuck = () => tabBar.classList.toggle("is-stuck", tabBar.getBoundingClientRect().top <= 77);
+    addEventListener("scroll", stuck, { passive: true }); stuck();
+
+    // --- Carrito
+    const items = $$("[data-pd-item]");
+    const qty = new Map<string, number>();
+    try { for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(CART_KEY) ?? "{}"))) qty.set(k, Number(v) || 0); } catch {}
+    const pieces = () => [...qty.values()].reduce((a, n) => a + n, 0);
+
+    function refresh() {
+      let total = 0;
+      for (const el of items) {
+        const n = qty.get(el.dataset.pdItem!) ?? 0;
+        total += n * Number(el.dataset.price);
+        el.classList.toggle("is-in", n > 0);
+        $("[data-pd-qty]", el).hidden = n === 0;
+        $<HTMLButtonElement>(".pd-add", el).hidden = n > 0;
+        $("[data-pd-n]", el).textContent = String(n);
+      }
+      for (const t of tabs) {
+        const n = items.filter((el) => el.closest("[data-pd-panel]")!.id === t.dataset.pdTab).reduce((a, el) => a + (qty.get(el.dataset.pdItem!) ?? 0), 0);
+        const badge = $("[data-pd-tab-n]", t);
+        badge.textContent = String(n); badge.hidden = n === 0;
+      }
+      const p = pieces();
+      $("[data-pd-count]").textContent = `${p} ${p === 1 ? "pieza" : "piezas"}${p >= MAX ? ` · máximo ${MAX}` : ""}`;
+      $("[data-pd-total]").textContent = `$${total}`;
+      $<HTMLButtonElement>("[data-pd-send]").disabled = !cardOk || p === 0;
+      try { sessionStorage.setItem(CART_KEY, JSON.stringify(Object.fromEntries(qty))); } catch {}
+    }
+
+    for (const el of items) {
+      const id = el.dataset.pdItem!;
+      $$("[data-pd-plus]", el).forEach((b) => b.addEventListener("click", () => {
+        if (pieces() >= MAX) return showError(`Máximo ${MAX} piezas por pedido.`);
+        qty.set(id, (qty.get(id) ?? 0) + 1);
+        refresh();
+      }));
+      $("[data-pd-minus]", el).addEventListener("click", () => {
+        qty.set(id, Math.max(0, (qty.get(id) ?? 0) - 1));
+        refresh();
+      });
+    }
+
+    // --- Enviar
+    const err = $("[data-pd-error]");
+    let errTimer = 0;
+    function showError(msg: string, ok = false) {
+      err.textContent = msg; err.hidden = false; err.classList.toggle("is-ok", ok);
+      clearTimeout(errTimer); errTimer = window.setTimeout(() => (err.hidden = true), 6000);
+    }
+    const newOrderToken = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    let orderToken = newOrderToken();
+    const ERRORS: Record<string, string> = {
+      card: "No encontramos tu tarjeta. Ábrela en /lealtad/ en este celular y regresa.",
+      no_avatar: "Tu tarjeta no tiene avatar todavía. Elígelo en tu tarjeta y regresa.",
+      pending: "Ya tienes pedidos esperando en barra. Espera a que salgan.",
+      rate: "Demasiados pedidos seguidos. Espera unos minutos o pide en barra.",
+      invalid: "Revisa tu pedido e intenta otra vez.",
+    };
+
+    const send = $<HTMLButtonElement>("[data-pd-send]");
+    send.addEventListener("click", async () => {
+      send.disabled = true;
+      const list = items.filter((el) => (qty.get(el.dataset.pdItem!) ?? 0) > 0)
+        .map((el) => ({ id: el.dataset.pdItem!, n: qty.get(el.dataset.pdItem!)!, name: el.dataset.name! }));
+      try {
+        const res = await fetch("/api/pedidos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ card: cardToken(), order: orderToken, items: list.map(({ id, n }) => ({ id, n })), notes: $<HTMLTextAreaElement>("[data-pd-notes]").value }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; number?: number; name?: string; error?: string };
+        if (!res.ok || !data.ok) {
+          showError(ERRORS[data.error ?? ""] ?? "No se pudo enviar. Revisa tu conexión o pide en barra.");
+          refresh();
+          return;
+        }
+        track("order_sent", { pieces: pieces(), source: "pedir" });
+        done(data.number!, data.name ?? "", list, orderToken);
+      } catch {
+        showError("No se pudo enviar. Revisa tu conexión o pide en barra.");
+        refresh();
+      }
+    });
+
+    // --- Confirmación y estado del pedido
+    const STATUS: Record<string, string> = {
+      pending: "Enviado · esperando la impresora",
+      printing: "Imprimiendo en barra",
+      printed: "Ticket impreso · ya lo están preparando",
+      failed: "No salió el ticket · avisa en barra",
+    };
+    function done(number: number, name: string, list: { name: string; n: number }[], token: string) {
+      $("[data-pd-done-number]").textContent = String(number).padStart(2, "0");
+      $("[data-pd-done-title]").textContent = `Pasa a pagar a la barra${name ? `, ${name.split(" ")[0]}` : ""}.`;
+      $("[data-pd-done-items]").innerHTML = "";
+      for (const i of list) {
+        const li = document.createElement("li");
+        li.append(Object.assign(document.createElement("span"), { textContent: i.name }), Object.assign(document.createElement("span"), { textContent: `× ${i.n}` }));
+        $("[data-pd-done-items]").append(li);
+      }
+      $("[data-pd-done]").hidden = false;
+      qty.clear(); $<HTMLTextAreaElement>("[data-pd-notes]").value = ""; orderToken = newOrderToken(); refresh();
+      let tries = 0;
+      const poll = async () => {
+        if ($("[data-pd-done]").hidden || tries++ > 90) return;
+        const r = await fetch(`/api/pedidos?order=${token}`).then((x) => x.json()).catch(() => null) as { status?: string } | null;
+        const s = r?.status ?? "pending";
+        $("[data-pd-done-status]").textContent = STATUS[s] ?? STATUS.pending;
+        if (s === "pending" || s === "printing") setTimeout(poll, 4000);
+      };
+      setTimeout(poll, 1500);
+    }
+    $("[data-pd-again]").addEventListener("click", () => { $("[data-pd-done]").hidden = true; loadHistory(); window.scrollTo({ top: 0 }); });
+
+    // --- Historial: "Tus pedidos" y "Pedir lo mismo"
+    type Past = { number: number; day: string; time: string; status: string; items: { id: string; name: string; n: number; available: boolean }[] };
+    const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    const fecha = (day: string) => `${Number(day.slice(8, 10))} ${MESES[Number(day.slice(5, 7)) - 1]}`;
+    async function loadHistory() {
+      const box = $("[data-pd-history]"), list = $("[data-pd-history-list]");
+      const r = await fetch("/api/pedidos/historial", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ card: cardToken() }),
+      }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { orders?: Past[] } | null;
+      const orders = r?.orders ?? [];
+      box.hidden = orders.length === 0;
+      list.innerHTML = "";
+      for (const o of orders) {
+        const li = document.createElement("li");
+        const items = Object.assign(document.createElement("div"), { className: "pd-h-items", textContent: o.items.map((i) => `${i.n} × ${i.name}`).join(", ") });
+        const meta = Object.assign(document.createElement("div"), { className: "pd-h-meta meta muted", textContent: `${fecha(o.day)} · ${o.time} · Nº ${o.number}` });
+        const again = Object.assign(document.createElement("button"), { type: "button", className: "pd-add pd-h-again hoverable", textContent: "Pedir lo mismo" });
+        const ok = o.items.filter((i) => i.available);
+        again.disabled = ok.length === 0;
+        again.addEventListener("click", () => {
+          qty.clear();
+          let left = MAX;
+          for (const i of ok) { const n = Math.min(i.n, left); if (n > 0) qty.set(i.id, n); left -= n; }
+          refresh();
+          track("order_repeat_clicked", { source: "pedir_history" });
+          showError(ok.length < o.items.length ? "Algunas cosas ya no están en el menú; agregamos el resto." : "Listo: revisa y toca Enviar a barra.", true);
+        });
+        li.append(items, again, meta);
+        list.append(li);
+      }
+    }
+
+    refresh();
+    loadMember();
+  }
+</script>
