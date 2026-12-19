@@ -11,6 +11,9 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+/* iPhone: sin zoom por doble toque (los toques rápidos en +/−, tabs y botones no acercan la página).
+   El zoom con dos dedos sigue funcionando: no usar user-scalable=no. */
+html,a,button,input,select,textarea,label,summary,[role=button],[role=tab]{touch-action:manipulation}
 body{
   margin:0;background:var(--bg);color:var(--ink);
   font-family:Inter,Arial,sans-serif;

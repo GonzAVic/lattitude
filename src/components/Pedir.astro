@@ -94,11 +94,68 @@ const cardHref = localePath("es", "/lealtad/");
 
   <!-- Barra fija: piezas, total y enviar -->
   <div class="pd-bar" data-pd-bar>
-    <div>
-      <div class="meta muted" data-pd-count>0 piezas</div>
+    <button type="button" class="pd-view hoverable" data-pd-view aria-haspopup="dialog" aria-controls="pd-sheet" disabled>
+      <span class="meta muted" data-pd-count>0 piezas</span>
       <strong data-pd-total>$0</strong>
-    </div>
+    </button>
     <button type="button" class="btn pd-send hoverable" data-pd-send disabled>Enviar a barra <ArrowIcon dir="right" /></button>
+  </div>
+
+  <!-- Drawer "Ver pedido": el pedido como ticket, con el mismo pase de Longitude (.lg-pass, global.css) -->
+  <div class="pd-sheet" id="pd-sheet" data-pd-sheet role="dialog" aria-modal="true" aria-labelledby="pd-sheet-title" hidden>
+    <div class="pd-sheet-backdrop" data-pd-close></div>
+    <div class="pd-sheet-panel">
+      <div class="pd-sheet-head">
+        <span class="meta" id="pd-sheet-title">Tu pedido</span>
+        <button type="button" class="pd-sheet-x hoverable" data-pd-close aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="lg-pass">
+        <div class="lg-pass-top">
+          <span class="lg-pass-brand">LATTITUDE</span>
+          <span class="meta">Pedido / Barra</span>
+        </div>
+        <div class="lg-pass-route">
+          <div>
+            <span class="meta muted">De</span>
+            <strong>MESA</strong>
+            <small>Tu lugar</small>
+          </div>
+          <svg class="lg-pass-plane" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12h52" stroke-dasharray="3 4" /><path d="M48 5l10 7-10 7" /></svg>
+          <div class="to">
+            <span class="meta muted">A</span>
+            <strong>BAR</strong>
+            <small>Lattitude · Paraíso Maya</small>
+          </div>
+        </div>
+        <dl class="lg-pass-fields">
+          <div><dt class="meta muted">Nombre</dt><dd data-pd-s-name>—</dd></div>
+          <div><dt class="meta muted">Tarjeta</dt><dd data-pd-s-code>—</dd></div>
+          <div><dt class="meta muted">Pago</dt><dd>En barra</dd></div>
+          <div><dt class="meta muted">Llamado</dt><dd>Por tu nombre</dd></div>
+        </dl>
+        <div class="lg-pass-items">
+          <p class="lg-pass-empty" data-pd-s-empty>Todavía no agregas nada.</p>
+          <ol class="pd-s-items" data-pd-s-items></ol>
+          <p class="lg-pass-notes" data-pd-s-notes hidden></p>
+        </div>
+        <div class="lg-pass-perf" aria-hidden="true"></div>
+        <div class="lg-pass-stub">
+          <div>
+            <span class="meta muted">Piezas</span>
+            <strong data-pd-s-count>0</strong>
+          </div>
+          <div class="total">
+            <span class="meta muted">Total</span>
+            <strong data-pd-s-total>$0</strong>
+            <small class="meta muted">Pagas en barra</small>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn pd-sheet-send hoverable" data-pd-send2 disabled>Enviar a barra <ArrowIcon dir="right" /></button>
+      <button type="button" class="pd-sheet-back meta" data-pd-close>Seguir viendo el menú</button>
+    </div>
   </div>
   <p class="pd-error" data-pd-error role="alert" hidden></p>
 
@@ -171,9 +228,33 @@ const cardHref = localePath("es", "/lealtad/");
 
   .pd-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px var(--pad);background:#fff;border-top:1.5px solid #000}
   .pd-bar strong{font-size:28px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .pd-view{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0;border:0;background:none;color:#000;text-align:left;cursor:pointer;min-height:44px}
+  .pd-view[disabled]{cursor:default}
+  .pd-view :global(u){text-underline-offset:3px;color:#000}
+
+  .pd-sheet{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center}
+  .pd-sheet[hidden]{display:none}
+  .pd-sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:pd-fade .2s ease}
+  .pd-sheet-panel{position:relative;width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-top:1.5px solid #000;padding:14px var(--pad) calc(18px + env(safe-area-inset-bottom));animation:pd-up .28s cubic-bezier(.2,.8,.2,1)}
+  @media (min-width:700px){ .pd-sheet{align-items:center} .pd-sheet-panel{border:1.5px solid #000;padding:18px 22px 22px} }
+  .pd-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .pd-sheet-x{width:44px;height:44px;margin-right:-10px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:#000}
+  .pd-sheet-send{width:100%;justify-content:space-between;margin-top:16px}
+  .pd-sheet-send[disabled]{opacity:.35;pointer-events:none}
+  .pd-sheet-back{display:block;width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:var(--secondary);cursor:pointer}
+  .pd-s-items :global(li){grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+  .pd-s-items :global(.nm){min-width:0}
+  /* el stepper del drawer se crea con JS: sin el atributo de Astro, va con :global */
+  .pd-s-items :global(.pd-qty){display:inline-flex;border:1px solid #000}
+  .pd-s-items :global(.pd-qty button){width:32px;min-height:32px;border:0;background:none;font-size:17px;cursor:pointer;color:#000}
+  .pd-s-items :global(.pd-qty button:hover){background:#000;color:#fff}
+  .pd-s-items :global(.pd-qty output){min-width:28px;display:grid;place-items:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;border-inline:1px solid #000}
+  @keyframes pd-up{from{transform:translateY(40px);opacity:0}}
+  @keyframes pd-fade{from{opacity:0}}
+  @media (prefers-reduced-motion:reduce){ .pd-sheet-panel,.pd-sheet-backdrop{animation:none} }
   .pd-send[disabled]{opacity:.35;pointer-events:none}
   .pd-error.is-ok{border-color:#000;color:#000}
-  .pd-error{position:fixed;left:var(--pad);right:var(--pad);bottom:92px;z-index:41;margin:0;padding:12px 14px;background:#fff;border:1px solid #c0392b;color:#c0392b;font-size:14px;line-height:1.4}
+  .pd-error{position:fixed;left:var(--pad);right:var(--pad);bottom:92px;z-index:1101;margin:0;padding:12px 14px;background:#fff;border:1px solid #c0392b;color:#c0392b;font-size:14px;line-height:1.4}
 
   .pd-done{position:fixed;inset:0;z-index:60;background:#fff;overflow:auto;display:flex;align-items:center;justify-content:center;padding:96px var(--pad) 48px}
   .pd-done[hidden]{display:none}
@@ -212,6 +293,7 @@ const cardHref = localePath("es", "/lealtad/");
     };
     const member = $("[data-pd-member]");
     let cardOk = false;
+    let who = { name: "", code: "" }; // para el ticket del drawer
 
     function showMember(state: "ok" | "none" | "no_avatar" | "offline", card?: Card, svg?: string) {
       member.dataset.state = state;
@@ -223,6 +305,7 @@ const cardHref = localePath("es", "/lealtad/");
         note.textContent = "Eliges aquí, pagas en barra.";
         note.hidden = false;
         if (svg) $("[data-pd-avatar]").innerHTML = svg;
+        who = { name: card.name.split(" ")[0], code: card.code };
         cardOk = true;
         loadHistory();
       } else if (state === "offline") {
@@ -298,6 +381,65 @@ const cardHref = localePath("es", "/lealtad/");
     const stuck = () => tabBar.classList.toggle("is-stuck", tabBar.getBoundingClientRect().top <= 77);
     addEventListener("scroll", stuck, { passive: true }); stuck();
 
+    // --- Drawer "Ver pedido"
+    const sheet = $("[data-pd-sheet]");
+    const money = (n: number) => `$${n}`;
+    function renderSheet(total: number) {
+      const list = $("[data-pd-s-items]");
+      list.innerHTML = "";
+      let p = 0;
+      for (const el of items) {
+        const id = el.dataset.pdItem!, n = qty.get(id) ?? 0;
+        if (!n) continue;
+        p += n;
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="nm"></span><span class="pd-qty"><button type="button" data-s="-1"></button><output></output><button type="button" data-s="1">+</button></span><span class="pr"></span>`;
+        li.dataset.id = id;
+        $(".nm", li).textContent = el.dataset.name!;
+        const [minus, plus] = $$<HTMLButtonElement>("button", li);
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", `Quitar un ${el.dataset.name}`);
+        plus.setAttribute("aria-label", `Agregar otro ${el.dataset.name}`);
+        $("output", li).textContent = String(n);
+        $(".pr", li).textContent = money(n * Number(el.dataset.price));
+        list.append(li);
+      }
+      $("[data-pd-s-empty]").hidden = p > 0;
+      $("[data-pd-s-count]").textContent = String(p);
+      $("[data-pd-s-total]").textContent = money(total);
+      $("[data-pd-s-name]").textContent = who.name || "—";
+      $("[data-pd-s-code]").textContent = who.code || "—";
+      const notes = $<HTMLTextAreaElement>("[data-pd-notes]").value.trim(), np = $("[data-pd-s-notes]");
+      np.textContent = notes ? `Nota: ${notes}` : ""; np.hidden = !notes;
+    }
+    let lastFocus: HTMLElement | null = null;
+    function openSheet() {
+      lastFocus = document.activeElement as HTMLElement;
+      sheet.hidden = false;
+      document.documentElement.style.overflow = "hidden";
+      refresh();
+      $<HTMLButtonElement>(".pd-sheet-x").focus();
+      track("order_review_opened", { pieces: pieces(), source: "pedir" });
+    }
+    function closeSheet() {
+      if (sheet.hidden) return;
+      sheet.hidden = true;
+      document.documentElement.style.overflow = "";
+      lastFocus?.focus();
+    }
+    $("[data-pd-view]").addEventListener("click", openSheet);
+    $$("[data-pd-close]").forEach((b) => b.addEventListener("click", closeSheet));
+    addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+    $("[data-pd-s-items]").addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>("button[data-s]");
+      if (!b) return;
+      const id = b.closest<HTMLElement>("li")!.dataset.id!, d = Number(b.dataset.s);
+      if (d > 0 && pieces() >= MAX) return showError(`Máximo ${MAX} piezas por pedido.`);
+      qty.set(id, Math.max(0, (qty.get(id) ?? 0) + d));
+      refresh();
+    });
+    $("[data-pd-send2]").addEventListener("click", () => { closeSheet(); $<HTMLButtonElement>("[data-pd-send]").click(); });
+
     // --- Carrito
     const items = $$("[data-pd-item]");
     const qty = new Map<string, number>();
@@ -320,9 +462,15 @@ const cardHref = localePath("es", "/lealtad/");
         badge.textContent = String(n); badge.hidden = n === 0;
       }
       const p = pieces();
-      $("[data-pd-count]").textContent = `${p} ${p === 1 ? "pieza" : "piezas"}${p >= MAX ? ` · máximo ${MAX}` : ""}`;
+      // Con algo en el carrito la etiqueta se vuelve el botón "Ver pedido (n) ↑"
+      const label = $("[data-pd-count]");
+      if (p > 0) label.innerHTML = `<u>Ver pedido (${p})</u> <span aria-hidden="true">↑</span>`;
+      else label.textContent = "0 piezas";
       $("[data-pd-total]").textContent = `$${total}`;
       $<HTMLButtonElement>("[data-pd-send]").disabled = !cardOk || p === 0;
+      $<HTMLButtonElement>("[data-pd-send2]").disabled = !cardOk || p === 0;
+      $<HTMLButtonElement>("[data-pd-view]").disabled = p === 0;
+      if (!sheet.hidden) { if (p === 0) closeSheet(); else renderSheet(total); }
       try { sessionStorage.setItem(CART_KEY, JSON.stringify(Object.fromEntries(qty))); } catch {}
     }
 
