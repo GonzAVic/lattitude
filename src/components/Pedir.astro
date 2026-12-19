@@ -230,6 +230,7 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-bar strong{font-size:28px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
   .pd-view{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0;border:0;background:none;color:#000;text-align:left;cursor:pointer;min-height:44px}
   .pd-view[disabled]{cursor:default}
+  .pd-view .meta{white-space:nowrap}
   .pd-view :global(u){text-underline-offset:3px;color:#000}
 
   .pd-sheet{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center}
@@ -462,10 +463,11 @@ const cardHref = localePath("es", "/lealtad/");
         badge.textContent = String(n); badge.hidden = n === 0;
       }
       const p = pieces();
-      // Con algo en el carrito la etiqueta se vuelve el botón "Ver pedido (n) ↑"
+      // "0 piezas" → "1 pieza · Ver ↑": misma línea, y con algo en el carrito abre el pedido
       const label = $("[data-pd-count]");
-      if (p > 0) label.innerHTML = `<u>Ver pedido (${p})</u> <span aria-hidden="true">↑</span>`;
-      else label.textContent = "0 piezas";
+      const piezas = `${p} ${p === 1 ? "pieza" : "piezas"}`;
+      if (p > 0) label.innerHTML = `${piezas} · <u>Ver</u> <span aria-hidden="true">↑</span>`;
+      else label.textContent = piezas;
       $("[data-pd-total]").textContent = `$${total}`;
       $<HTMLButtonElement>("[data-pd-send]").disabled = !cardOk || p === 0;
       $<HTMLButtonElement>("[data-pd-send2]").disabled = !cardOk || p === 0;
