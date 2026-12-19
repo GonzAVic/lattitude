@@ -118,21 +118,19 @@ const cardHref = localePath("es", "/lealtad/");
         <div class="lg-pass-route">
           <div>
             <span class="meta muted">De</span>
-            <strong>MESA</strong>
-            <small>Tu lugar</small>
+            <strong>LAT</strong>
+            <small>Lattitude</small>
           </div>
           <svg class="lg-pass-plane" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12h52" stroke-dasharray="3 4" /><path d="M48 5l10 7-10 7" /></svg>
           <div class="to">
             <span class="meta muted">A</span>
-            <strong>BAR</strong>
-            <small>Lattitude · Paraíso Maya</small>
+            <strong data-pd-s-iata>···</strong>
+            <small data-pd-s-full>—</small>
           </div>
         </div>
         <dl class="lg-pass-fields">
           <div><dt class="meta muted">Nombre</dt><dd data-pd-s-name>—</dd></div>
-          <div><dt class="meta muted">Tarjeta</dt><dd data-pd-s-code>—</dd></div>
           <div><dt class="meta muted">Pago</dt><dd>En barra</dd></div>
-          <div><dt class="meta muted">Llamado</dt><dd>Por tu nombre</dd></div>
         </dl>
         <div class="lg-pass-items">
           <p class="lg-pass-empty" data-pd-s-empty>Todavía no agregas nada.</p>
@@ -235,8 +233,8 @@ const cardHref = localePath("es", "/lealtad/");
 
   .pd-sheet{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center}
   .pd-sheet[hidden]{display:none}
-  .pd-sheet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:pd-fade .2s ease}
-  .pd-sheet-panel{position:relative;width:min(520px,100%);max-height:92dvh;overflow:auto;background:#fff;border-top:1.5px solid #000;padding:14px var(--pad) calc(18px + env(safe-area-inset-bottom));animation:pd-up .28s cubic-bezier(.2,.8,.2,1)}
+  .pd-sheet-backdrop{position:absolute;inset:0;touch-action:none;background:rgba(0,0,0,.45);animation:pd-fade .2s ease}
+  .pd-sheet-panel{position:relative;width:min(520px,100%);max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:#fff;border-top:1.5px solid #000;padding:14px var(--pad) calc(18px + env(safe-area-inset-bottom));animation:pd-up .28s cubic-bezier(.2,.8,.2,1)}
   @media (min-width:700px){ .pd-sheet{align-items:center} .pd-sheet-panel{border:1.5px solid #000;padding:18px 22px 22px} }
   .pd-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
   .pd-sheet-x{width:44px;height:44px;margin-right:-10px;border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:#000}
@@ -294,7 +292,7 @@ const cardHref = localePath("es", "/lealtad/");
     };
     const member = $("[data-pd-member]");
     let cardOk = false;
-    let who = { name: "", code: "" }; // para el ticket del drawer
+    let who = { name: "", full: "" }; // para el ticket del drawer
 
     function showMember(state: "ok" | "none" | "no_avatar" | "offline", card?: Card, svg?: string) {
       member.dataset.state = state;
@@ -306,7 +304,7 @@ const cardHref = localePath("es", "/lealtad/");
         note.textContent = "Eliges aquí, pagas en barra.";
         note.hidden = false;
         if (svg) $("[data-pd-avatar]").innerHTML = svg;
-        who = { name: card.name.split(" ")[0], code: card.code };
+        who = { name: card.name.split(" ")[0], full: card.name.trim() };
         cardOk = true;
         loadHistory();
       } else if (state === "offline") {
@@ -409,15 +407,35 @@ const cardHref = localePath("es", "/lealtad/");
       $("[data-pd-s-count]").textContent = String(p);
       $("[data-pd-s-total]").textContent = money(total);
       $("[data-pd-s-name]").textContent = who.name || "—";
-      $("[data-pd-s-code]").textContent = who.code || "—";
+      // Destino tipo aeropuerto: 3 letras del nombre, sin acentos (Ana → ANA, Ángel → ANG)
+      const iata = who.name.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
+      $("[data-pd-s-iata]").textContent = iata || "···";
+      $("[data-pd-s-iata]").classList.toggle("is-empty", !iata);
+      $("[data-pd-s-full]").textContent = who.full || "—";
       const notes = $<HTMLTextAreaElement>("[data-pd-notes]").value.trim(), np = $("[data-pd-s-notes]");
       np.textContent = notes ? `Nota: ${notes}` : ""; np.hidden = !notes;
     }
     let lastFocus: HTMLElement | null = null;
+    // Bloquear el scroll de la página con el drawer abierto. overflow:hidden no basta en iPhone (Safari
+    // sigue moviendo el fondo): se fija el body donde estaba y al cerrar se regresa a ese punto.
+    let lockedY = 0;
+    const lockScroll = () => {
+      lockedY = scrollY;
+      Object.assign(document.body.style, { position: "fixed", top: `-${lockedY}px`, left: "0", right: "0", width: "100%" });
+      document.documentElement.style.overflow = "hidden";
+    };
+    const unlockScroll = () => {
+      Object.assign(document.body.style, { position: "", top: "", left: "", right: "", width: "" });
+      document.documentElement.style.overflow = "";
+      const html = document.documentElement, prev = html.style.scrollBehavior;
+      html.style.scrollBehavior = "auto"; // sin animación: regresa al mismo punto al instante
+      scrollTo(0, lockedY);
+      html.style.scrollBehavior = prev;
+    };
     function openSheet() {
       lastFocus = document.activeElement as HTMLElement;
       sheet.hidden = false;
-      document.documentElement.style.overflow = "hidden";
+      lockScroll();
       refresh();
       $<HTMLButtonElement>(".pd-sheet-x").focus();
       track("order_review_opened", { pieces: pieces(), source: "pedir" });
@@ -425,8 +443,8 @@ const cardHref = localePath("es", "/lealtad/");
     function closeSheet() {
       if (sheet.hidden) return;
       sheet.hidden = true;
-      document.documentElement.style.overflow = "";
-      lastFocus?.focus();
+      unlockScroll();
+      lastFocus?.focus({ preventScroll: true });
     }
     $("[data-pd-view]").addEventListener("click", openSheet);
     $$("[data-pd-close]").forEach((b) => b.addEventListener("click", closeSheet));
