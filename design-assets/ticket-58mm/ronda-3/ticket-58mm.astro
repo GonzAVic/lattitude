@@ -1,0 +1,215 @@
+---
+// Local-only preview route — never committed, never deployed (src/pages/design-assets/ is gitignored).
+// Tickets de recuerdo para impresora térmica de 58 mm (no son el ticket de compra: sin precios).
+// 58 mm de papel = 48 mm imprimibles = 384 puntos a 203 dpi → cada ticket mide 384 px de ancho (1 px = 1 punto).
+// Ronda 3: tipografía Departure Mono (pixel, SIL OFL; design-assets/ticket-58mm/fonts) en múltiplos de 11 px,
+// así cada letra cae en puntos enteros de la impresora. Solo líneas negras sobre blanco, sin fondos negros.
+// Exportar: RONDA=3 node design-assets/ticket-58mm/generate.mjs
+import { readFileSync } from "node:fs";
+import { bustSvg, headThumb, type PeepState } from "../../scripts/peeps";
+
+const fontB64 = readFileSync(new URL("../../../design-assets/ticket-58mm/fonts/DepartureMono-Regular.woff2", import.meta.url)).toString("base64");
+const logo = readFileSync(new URL("../../../public/logotipo.svg", import.meta.url), "utf8")
+  .replace(/<\?xml[^>]*\?>/, "")
+  .replace(/id="Capa_1"/, 'class="logo" aria-label="Lattitude"')
+  .replace(/#0A0A0A/gi, "#000");
+
+// Cliente de ejemplo (en producción: nombre, avatar y visitas salen de Lomu; la bebida, del pedido).
+const cliente = { nombre: "Ana", inicial: "P.", visita: 12 };
+const peep: PeepState = { head: "bun", face: "smile", facialHair: null, accessories: null };
+const busto = bustSvg(peep);
+const cara = headThumb(peep);
+const vuelo = `LAT${String(cliente.visita).padStart(3, "0")}`;
+const origen = cliente.nombre.slice(0, 3).toUpperCase();
+
+// Bloque de puntos tipo código 2D (el del pase de referencia): pixeles de 4 puntos, derivado del folio.
+const dots = (seed: string, cols = 22, rows = 11, px = 4) => {
+  let k = 11, d = "";
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    k = (k * 1103515245 + 12345 + seed.charCodeAt((x + y) % seed.length)) & 0x7fffffff;
+    if ((k >> 7) % 2) d += `<rect x="${x * px}" y="${y * px}" width="${px}" height="${px}"/>`;
+  }
+  return `<svg class="dots" width="${cols * px}" height="${rows * px}" viewBox="0 0 ${cols * px} ${rows * px}" shape-rendering="crispEdges">${d}</svg>`;
+};
+const barcode = (seed: string, w = 352, h = 44) => {
+  let x = 0, d = "", k = 7;
+  for (const ch of seed.repeat(24)) {
+    k = (k * 31 + ch.charCodeAt(0)) % 9973;
+    const bw = 2 + (k % 3) * 2, gap = 2 + ((k >> 2) % 3) * 2;
+    if (x + bw > w) break;
+    d += `<rect x="${x}" y="0" width="${bw}" height="${h}"/>`;
+    x += bw + gap;
+  }
+  return `<svg class="barcode" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${d}</svg>`;
+};
+const ruler = (w = 352) => {
+  let d = "";
+  for (let i = 0, x = 0; x < w; i++, x += 8) d += `<rect x="${x}" y="${i % 4 ? 6 : 0}" width="2" height="${i % 4 ? 6 : 12}"/>`;
+  return `<svg class="ruler" width="${w}" height="12" viewBox="0 0 ${w} 12" shape-rendering="crispEdges">${d}</svg>`;
+};
+
+// V3 — sello circular, texto arriba y abajo en Departure Mono.
+const R = 150;
+const sello = `<svg class="stamp-ring" viewBox="0 0 ${R * 2} ${R * 2}">
+  <defs>
+    <path id="arc-top" d="M ${R - 116} ${R} A 116 116 0 0 1 ${R + 116} ${R}"/>
+    <path id="arc-bot" d="M ${R - 132} ${R} A 132 132 0 0 0 ${R + 132} ${R}"/>
+  </defs>
+  <circle cx="${R}" cy="${R}" r="${R - 3}" fill="none" stroke="#000" stroke-width="4"/>
+  <circle cx="${R}" cy="${R}" r="${R - 12}" fill="none" stroke="#000" stroke-width="2"/>
+  <circle cx="${R}" cy="${R}" r="106" fill="none" stroke="#000" stroke-width="2"/>
+  <rect x="${R - 127}" y="${R - 4}" width="8" height="8"/><rect x="${R + 119}" y="${R - 4}" width="8" height="8"/>
+  <text class="ring-text"><textPath href="#arc-top" startOffset="50%" text-anchor="middle">LATTITUDE COFFEE</textPath></text>
+  <text class="ring-text"><textPath href="#arc-bot" startOffset="50%" text-anchor="middle">PARAÍSO MAYA · MÉRIDA</textPath></text>
+</svg>`;
+
+const v1 = { hora: "09:42", fecha: "18 DIC", a_bordo: ["Dirty horchata", "Grilled cheese"] };
+const v2 = { hora: "16:10", fecha: "18.12.26", bebida: "Cold brew", lectura: "Hoy se termina lo que empezaste." };
+const v3 = { mes: "Diciembre", n: 12, fecha: "18.12.26", bebida: "Dirty horchata" };
+---
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Preview — Tickets 58 mm</title>
+<Fragment set:html={`<style>@font-face{font-family:"Departure Mono";src:url(data:font/woff2;base64,${fontB64}) format("woff2");font-display:block}</style>`} />
+<style is:global>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#d9d9d9;padding:40px;color:#000;font-family:"Departure Mono",monospace;-webkit-font-smoothing:none;font-smooth:never}
+  #sheet{display:flex;gap:40px;align-items:flex-start;width:max-content}
+  .label{font:600 13px/1.4 Arial,sans-serif;margin-bottom:10px;color:#333}
+
+  /* 384 px = ancho imprimible. Departure Mono en 11/22/33/44/66 px (su rejilla). Solo #000 y #fff. */
+  .t{width:384px;background:#fff;padding:22px 16px 22px;display:flex;flex-direction:column;text-transform:uppercase;font-size:22px;line-height:22px}
+  .s{font-size:11px;line-height:11px}
+  .l{font-size:22px;line-height:22px}
+  .v{font-size:33px;line-height:33px}
+  .xl{font-size:44px;line-height:44px}
+  .xxl{font-size:66px;line-height:66px}
+  .logo{display:block;width:176px;height:auto;margin:0 auto}
+  .row{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+  .ruler,.barcode{display:block}
+  .center{text-align:center}
+  .dash{border-top:2px dashed #000}
+  .gap1{margin-top:11px}.gap2{margin-top:22px}.gap3{margin-top:33px}
+
+  /* V1 — Pase de abordar (Departure Mono, como el pase de referencia) */
+  .bp-stub{display:flex;justify-content:center;padding-bottom:11px}
+  .bp-head{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+  .bp-brand{display:flex;gap:11px;align-items:stretch}
+  .bp-brand i{display:block;width:10px;background:#000}
+  .bp-pax{display:grid;grid-template-columns:1fr 110px;gap:11px;align-items:end;margin-top:22px}
+  .bp-pax .face{width:110px;height:110px;border:2px solid #000;overflow:hidden}
+  .bp-pax .face svg{display:block;width:108%;margin:6% 0 0 -6%}
+  .bp-route{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:6px;margin-top:22px}
+  .bp-route .to{text-align:right}
+  .bp-route .arrow{text-align:center;padding-bottom:12px}
+  .bp-fields{display:grid;grid-template-columns:1fr 1fr;row-gap:22px;margin-top:22px}
+  .stars{white-space:pre;overflow:hidden}
+
+  /* V2 — Retrato */
+  .vf{position:relative;padding:22px 18px 0}
+  .vf .corners{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#000;stroke-width:4}
+  .vf .bust svg{display:block;width:100%;height:auto}
+  .vf .tag{position:absolute;top:11px}
+  .vf .tag.l1{left:14px}.vf .tag.r1{right:14px}
+
+  /* V3 — Sello del mes */
+  .stamp{position:relative;width:300px;height:300px;margin:22px auto 0}
+  .stamp-ring{position:absolute;inset:0;width:100%;height:100%}
+  .ring-text{font-family:"Departure Mono",monospace;font-size:22px;fill:#000}
+  .stamp .face{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-92px 0 0 -75px}
+  .stamp .face svg{display:block;width:100%}
+  .stamp .date{position:absolute;left:0;right:0;bottom:66px;text-align:center}
+</style>
+</head>
+<body>
+<div id="sheet">
+
+<!-- ───────── V1 · PASE DE ABORDAR ───────── -->
+<div>
+<div class="label">V1 · Pase de abordar</div>
+<section class="t" id="ticket-v1">
+  <div class="bp-stub s">No exponer al calor ni al sol directo</div>
+  <div class="dash"></div>
+  <div class="bp-head">
+    <div class="bp-brand"><i></i><div>Lattitude Coffee<br />Pase de abordar</div></div>
+    <Fragment set:html={dots(vuelo)} />
+  </div>
+
+  <div class="bp-pax">
+    <div><div class="s">Pasajera</div><div class="v gap1">{cliente.nombre} {cliente.inicial}</div></div>
+    <div class="face" set:html={cara} />
+  </div>
+
+  <div class="bp-route">
+    <div><div class="s">Origen</div><div class="xxl gap1">{origen}</div></div>
+    <div class="arrow l">▶▶</div>
+    <div class="to"><div class="s">Destino</div><div class="xxl gap1">LAT</div></div>
+  </div>
+  <div class="row s gap1"><span>Donde estabas</span><span>Paraíso Maya</span></div>
+
+  <div class="bp-fields">
+    <div><div class="s">Vuelo</div><div class="v gap1">{vuelo}</div></div>
+    <div><div class="s">Abordaje</div><div class="v gap1">{v1.hora}</div></div>
+    <div><div class="s">Asiento</div><div class="v gap1">Barra</div></div>
+    <div><div class="s">Fecha</div><div class="v gap1">{v1.fecha}</div></div>
+  </div>
+
+  <div class="gap2 s">A bordo</div>
+  {v1.a_bordo.map((b) => <div class="l gap1">{b}</div>)}
+
+  <div class="stars l gap2">*************************</div>
+  <div class="stars l">****  PRIMERA CLASE  ****</div>
+  <div class="stars l">*************************</div>
+
+  <div class="gap2"><Fragment set:html={barcode(vuelo)} /></div>
+  <div class="row s gap1"><span>{vuelo}</span><span>@lattitudecoffee</span></div>
+</section>
+</div>
+
+<!-- ───────── V2 · RETRATO ───────── -->
+<div>
+<div class="label">V2 · Retrato</div>
+<section class="t" id="ticket-v2">
+  <Fragment set:html={logo} />
+  <div class="vf gap2">
+    <svg class="corners" viewBox="0 0 352 360" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 34V2h32M318 2h32v32M350 326v32h-32M34 358H2v-32" />
+    </svg>
+    <span class="tag l1 s">Retrato nº {cliente.visita}</span>
+    <span class="tag r1 s">{v2.hora}</span>
+    <div class="bust" set:html={busto} />
+  </div>
+  <div class="xxl gap2">{cliente.nombre}.</div>
+  <div class="row s gap1"><span>{v2.bebida}</span><span>{v2.fecha}</span></div>
+  <div class="v gap2">{v2.lectura}</div>
+  <div class="gap2"><Fragment set:html={ruler()} /></div>
+  <div class="row s gap1"><span>21°01'N 89°34'W</span><span>@lattitudecoffee</span></div>
+</section>
+</div>
+
+<!-- ───────── V3 · SELLO DEL MES ───────── -->
+<div>
+<div class="label">V3 · Sello del mes</div>
+<section class="t" id="ticket-v3">
+  <Fragment set:html={logo} />
+  <div class="row l gap2"><span>Estuviste aquí</span><span>Nº {v3.n}</span></div>
+  <div class="stamp">
+    <Fragment set:html={sello} />
+    <div class="face" set:html={cara} />
+    <div class="date l">{v3.fecha}</div>
+  </div>
+  <div class="xl center gap2">Sello de<br />{v3.mes}.</div>
+  <div class="s center gap1">Uno distinto cada mes</div>
+  <div class="gap2"><Fragment set:html={ruler()} /></div>
+  <div class="center s gap1">{cliente.nombre} · {v3.bebida}</div>
+  <div class="center s" style="margin-top:6px">@lattitudecoffee</div>
+</section>
+</div>
+
+</div>
+</body>
+</html>

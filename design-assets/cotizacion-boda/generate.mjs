@@ -1,0 +1,22 @@
+// Exporta la cotización de boda (carta, 2 páginas) desde la ruta local /design-assets/cotizacion-boda
+// a PDF, más un PNG por página (300 dpi) para mandar por WhatsApp. Requiere el dev server (astro dev --background).
+//
+//   PLAYWRIGHT=<ruta al paquete playwright> [CHROMIUM_PATH=<chrome>] node design-assets/cotizacion-boda/generate.mjs
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const BASE = process.env.BASE_URL || "http://localhost:4321";
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || "playwright");
+
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+const page = await browser.newPage({ viewport: { width: 1000, height: 1200 }, deviceScaleFactor: 3.125 }); // 96 → 300 dpi
+await page.goto(`${BASE}/design-assets/cotizacion-boda`, { waitUntil: "networkidle" });
+await page.evaluate(() => document.fonts.ready);
+const name = await page.locator("#cotizacion-p1").getAttribute("data-file");
+for (const p of [1, 2]) await page.locator(`#cotizacion-p${p}`).screenshot({ path: join(HERE, `${name}-p${p}.png`) });
+await page.emulateMedia({ media: "print" });
+await page.pdf({ path: join(HERE, `${name}.pdf`), width: "8.5in", height: "11in", printBackground: true });
+await browser.close();
+console.log(`${name}.pdf, ${name}-p1.png, ${name}-p2.png`);

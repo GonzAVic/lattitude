@@ -1,0 +1,212 @@
+---
+// Local-only preview route — never committed, never deployed (src/pages/design-assets/ is gitignored).
+// Tickets de recuerdo para impresora térmica de 58 mm (no son el ticket de compra: sin precios).
+// 58 mm de papel = 48 mm imprimibles = 384 puntos a 203 dpi → cada ticket mide 384 px de ancho (1 px = 1 punto).
+// Solo líneas negras sobre blanco, sin fondos negros. El avatar es el de la tarjeta de lealtad (Open Peeps).
+// Exportar: design-assets/ticket-58mm/generate.mjs (PNG 1 bit, listos para la impresora).
+import { readFileSync } from "node:fs";
+import { sampleState, bustSvg, headThumb } from "../../scripts/peeps";
+
+const logo = readFileSync(new URL("../../../public/logotipo.svg", import.meta.url), "utf8")
+  .replace(/<\?xml[^>]*\?>/, "")
+  .replace(/id="Capa_1"/, 'class="logo" aria-label="Lattitude"')
+  .replace(/#0A0A0A/gi, "#000");
+
+// Cliente de ejemplo (en producción: nombre, avatar y visitas salen de Lomu; la bebida, del pedido).
+const cliente = { nombre: "Ana", inicial: "P.", visita: 12 };
+const peep = sampleState("Ana Pérez");
+const busto = bustSvg(peep);
+const cara = headThumb(peep);
+const vuelo = `LAT ${String(cliente.visita).padStart(3, "0")}`;
+const origen = cliente.nombre.slice(0, 3).toUpperCase(); // "ANA" → como código de aeropuerto
+
+// Código de barras decorativo (barras de grosor variable derivadas del folio).
+const barcode = (seed: string, w = 300, h = 46) => {
+  let x = 0, d = "", k = 7;
+  for (const ch of seed.repeat(16)) {
+    k = (k * 31 + ch.charCodeAt(0)) % 9973;
+    const bw = 2 + (k % 3) * 2, gap = 2 + ((k >> 2) % 3) * 2;
+    if (x + bw > w) break;
+    d += `<rect x="${x}" y="0" width="${bw}" height="${h}"/>`;
+    x += bw + gap;
+  }
+  return `<svg class="barcode" viewBox="0 0 ${x} ${h}" preserveAspectRatio="none" shape-rendering="crispEdges">${d}</svg>`;
+};
+const ruler = (w = 352) => {
+  let d = "";
+  for (let i = 0, x = 1; x <= w; i++, x += 8) d += `<rect x="${x}" y="${i % 4 ? 6 : 0}" width="2" height="${i % 4 ? 6 : 12}"/>`;
+  return `<svg class="ruler" viewBox="0 0 ${w} 12" shape-rendering="crispEdges">${d}</svg>`;
+};
+
+// V3 — sello circular: texto arriba y abajo, ambos se leen de izquierda a derecha (como un sello real).
+const R = 150;
+const sello = `<svg class="stamp-ring" viewBox="0 0 ${R * 2} ${R * 2}">
+  <defs>
+    <path id="arc-top" d="M ${R - 118} ${R} A 118 118 0 0 1 ${R + 118} ${R}"/>
+    <path id="arc-bot" d="M ${R - 130} ${R} A 130 130 0 0 0 ${R + 130} ${R}"/>
+  </defs>
+  <circle cx="${R}" cy="${R}" r="${R - 3}" fill="none" stroke="#000" stroke-width="4"/>
+  <circle cx="${R}" cy="${R}" r="${R - 12}" fill="none" stroke="#000" stroke-width="2"/>
+  <circle cx="${R}" cy="${R}" r="108" fill="none" stroke="#000" stroke-width="2"/>
+  <circle cx="${R - 123}" cy="${R}" r="4" fill="#000"/><circle cx="${R + 123}" cy="${R}" r="4" fill="#000"/>
+  <text class="ring-text"><textPath href="#arc-top" startOffset="50%" text-anchor="middle">LATTITUDE COFFEE</textPath></text>
+  <text class="ring-text"><textPath href="#arc-bot" startOffset="50%" text-anchor="middle">PARAÍSO MAYA · MÉRIDA</textPath></text>
+</svg>`;
+
+const v1 = { hora: "09:42", fecha: "18 DIC", a_bordo: ["Dirty horchata", "Grilled cheese"] };
+const v2 = { hora: "16:10", fecha: "18.12.26", bebida: "Cold brew", lectura: "Hoy se termina lo que empezaste." };
+const v3 = { mes: "Diciembre", n: 12, fecha: "18 · 12 · 26", bebida: "Dirty horchata" };
+---
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Preview — Tickets 58 mm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style is:global>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#d9d9d9;padding:40px;font-family:Inter,Arial,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
+  #sheet{display:flex;gap:40px;align-items:flex-start;width:max-content}
+  .label{font:600 13px/1.4 Inter,sans-serif;margin-bottom:10px;color:#333}
+
+  /* 384 px = ancho imprimible. Solo #000 y #fff, sin rellenos negros. Líneas de 2 px. */
+  .t{width:384px;background:#fff;padding:22px 16px 26px;display:flex;flex-direction:column}
+  .m{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;line-height:1.35}
+  .logo{display:block;width:180px;height:auto;margin:0 auto}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .ruler{display:block;width:100%;height:12px;fill:#000}
+  .barcode{display:block;width:100%;height:46px;fill:#000}
+  .center{text-align:center}
+  .foot{text-align:center;margin-top:16px}
+
+  /* V1 — Pase de abordar (como el de Longitude) */
+  .bp{border:2px solid #000}
+  .bp-top{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-bottom:2px solid #000}
+  .bp-brand{letter-spacing:.3em}
+  .bp-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:14px 12px 12px}
+  .bp-route > div{display:flex;flex-direction:column;gap:2px}
+  .bp-route .to{text-align:right}
+  .bp-route strong{font-size:62px;font-weight:800;letter-spacing:-.05em;line-height:.9}
+  .bp-route small{font-size:16px;font-weight:700;letter-spacing:-.02em}
+  .plane{width:58px;fill:none;stroke:#000;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .bp-pax{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;padding:12px;border-top:2px solid #000}
+  .bp-pax .face{width:96px;height:96px;border:2px solid #000;border-radius:50%;overflow:hidden}
+  .bp-pax .face svg{display:block;width:104%;margin:9% 0 0 -6%}
+  .bp-name{font-size:34px;font-weight:800;letter-spacing:-.06em;line-height:.95;margin:2px 0 8px}
+  .bp-fields{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid #000}
+  .bp-fields > div{padding:9px 12px}
+  .bp-fields > div + div{border-left:2px solid #000}
+  .bp-fields b{display:block;font-size:24px;font-weight:800;letter-spacing:-.04em;margin-top:2px}
+  .bp-items{border-top:2px solid #000;padding:10px 12px 14px}
+  .bp-items li{list-style:none;font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:4px}
+  .perf{position:relative;border-top:2px dashed #000;margin:0 14px}
+  .perf::before,.perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #000}
+  .perf::before{left:-27px;clip-path:inset(0 0 0 50%)}
+  .perf::after{right:-27px;clip-path:inset(0 50% 0 0)}
+  .bp-stub{padding:14px 12px 12px}
+
+  /* V2 — Retrato (visor de cámara) */
+  .vf{position:relative;margin-top:16px;padding:18px 18px 0}
+  .vf .corners{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#000;stroke-width:4}
+  .vf .bust svg{display:block;width:100%;height:auto}
+  .vf .tag{position:absolute;left:14px;top:12px}
+  .vf .tag.r{left:auto;right:14px}
+  .rt-name{font-size:66px;font-weight:800;letter-spacing:-.07em;line-height:.9;margin-top:14px}
+  .rt-quote{font-size:26px;font-weight:800;letter-spacing:-.05em;line-height:1.05;margin-top:14px}
+
+  /* V3 — Sello del mes */
+  .stamp{position:relative;width:300px;height:300px;margin:18px auto 0;transform:rotate(-7deg)}
+  .stamp-ring{position:absolute;inset:0;width:100%;height:100%}
+  .ring-text{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px;letter-spacing:.18em;fill:#000}
+  .stamp .face{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-88px 0 0 -75px}
+  .stamp .face svg{display:block;width:100%}
+  .stamp .date{position:absolute;left:0;right:0;bottom:62px;text-align:center}
+  .st-title{font-size:44px;font-weight:800;letter-spacing:-.065em;line-height:.92;margin-top:18px;text-align:center}
+</style>
+</head>
+<body>
+<div id="sheet">
+
+<!-- ───────── V1 · PASE DE ABORDAR ───────── -->
+<div>
+<div class="label">V1 · Pase de abordar</div>
+<section class="t" id="ticket-v1">
+  <div class="bp">
+    <div class="bp-top m"><span class="bp-brand">Lattitude</span><span>Pase de abordar</span></div>
+    <div class="bp-route">
+      <div><span class="m">Origen</span><strong>{origen}</strong><small>Donde estabas</small></div>
+      <svg class="plane" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12h52" stroke-dasharray="4 5" /><path d="M48 5l10 7-10 7" /></svg>
+      <div class="to"><span class="m">Destino</span><strong>LAT</strong><small>Paraíso Maya</small></div>
+    </div>
+    <div class="bp-pax">
+      <div class="face" set:html={cara} />
+      <div>
+        <div class="m">Pasajera</div>
+        <div class="bp-name">{cliente.nombre} {cliente.inicial}</div>
+        <div class="m">Vuelo {vuelo}</div>
+      </div>
+    </div>
+    <div class="bp-fields">
+      <div><span class="m">Abordaje</span><b>{v1.hora}</b></div>
+      <div><span class="m">Fecha</span><b>{v1.fecha}</b></div>
+    </div>
+    <div class="bp-items">
+      <span class="m">A bordo</span>
+      <ul>{v1.a_bordo.map((b) => <li>{b}</li>)}</ul>
+    </div>
+    <div class="perf" aria-hidden="true"></div>
+    <div class="bp-stub">
+      <Fragment set:html={barcode(vuelo)} />
+      <div class="row m" style="margin-top:6px"><span>{vuelo.replace(" ", "")}</span><span>@lattitudecoffee</span></div>
+    </div>
+  </div>
+  <div class="foot m">Nada por accidente</div>
+</section>
+</div>
+
+<!-- ───────── V2 · RETRATO ───────── -->
+<div>
+<div class="label">V2 · Retrato</div>
+<section class="t" id="ticket-v2">
+  <Fragment set:html={logo} />
+  <div class="vf">
+    <svg class="corners" viewBox="0 0 352 340" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 34V2h32M318 2h32v32M350 306v32h-32M34 338H2v-32" />
+    </svg>
+    <span class="tag m">Retrato nº {cliente.visita}</span>
+    <span class="tag r m">{v2.hora}</span>
+    <div class="bust" set:html={busto} />
+  </div>
+  <div class="rt-name">{cliente.nombre}.</div>
+  <div class="row m" style="margin-top:8px"><span>{v2.bebida}</span><span>{v2.fecha}</span></div>
+  <p class="rt-quote">{v2.lectura}</p>
+  <div style="margin-top:16px"><Fragment set:html={ruler()} /></div>
+  <div class="row m" style="margin-top:8px"><span>21°01′N 89°34′W</span><span>@lattitudecoffee</span></div>
+</section>
+</div>
+
+<!-- ───────── V3 · SELLO DEL MES ───────── -->
+<div>
+<div class="label">V3 · Sello del mes</div>
+<section class="t" id="ticket-v3">
+  <Fragment set:html={logo} />
+  <div class="row m" style="margin-top:16px"><span>Estuviste aquí</span><span>Nº {v3.n}</span></div>
+  <div class="stamp">
+    <Fragment set:html={sello} />
+    <div class="face" set:html={cara} />
+    <div class="date m">{v3.fecha}</div>
+  </div>
+  <div class="st-title">Sello de {v3.mes.toLowerCase()}.</div>
+  <p class="m center" style="margin-top:10px">Uno distinto cada mes</p>
+  <div style="margin-top:16px"><Fragment set:html={ruler()} /></div>
+  <div class="foot m" style="margin-top:8px">{cliente.nombre} · {v3.bebida}<br />@lattitudecoffee</div>
+</section>
+</div>
+
+</div>
+</body>
+</html>
