@@ -1,0 +1,213 @@
+{
+  "scale": 3,
+  "stamps": [
+    {
+      "file": "00.png",
+      "shape": "rect",
+      "fmt": "DD-MM-YYYY",
+      "lang": null,
+      "sample": "18-12-2026",
+      "date": {
+        "cx": 204,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800
+      }
+    },
+    {
+      "file": "01.png",
+      "shape": "rect",
+      "fmt": "YYYY.MM.DD",
+      "lang": null,
+      "sample": "2026.12.18",
+      "date": {
+        "cx": 208.1,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800
+      }
+    },
+    {
+      "file": "02.png",
+      "shape": "oval",
+      "fmt": "DD.MM.YY",
+      "lang": null,
+      "sample": "18.12.26",
+      "date": {
+        "cx": 216,
+        "cy": 156.4,
+        "size": 48,
+        "weight": 800
+      }
+    },
+    {
+      "file": "03.png",
+      "shape": "round",
+      "fmt": "DD MON YYYY",
+      "lang": "nl",
+      "sample": "18 DEC 2026",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800
+      }
+    },
+    {
+      "file": "04.png",
+      "shape": "rect",
+      "fmt": "DD.MM.YYYY",
+      "lang": null,
+      "sample": "18.12.2026",
+      "date": {
+        "cx": 204,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800
+      }
+    },
+    {
+      "file": "05.png",
+      "shape": "round",
+      "fmt": "DD MON YY",
+      "lang": "pt",
+      "sample": "18 DEZ 26",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800
+      }
+    },
+    {
+      "file": "06.png",
+      "shape": "round",
+      "fmt": "YYYY.MM.DD",
+      "lang": null,
+      "sample": "2026.12.18",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800
+      }
+    },
+    {
+      "file": "07.png",
+      "shape": "oval",
+      "fmt": "DD.MM.YY",
+      "lang": null,
+      "sample": "18.12.26",
+      "date": {
+        "cx": 216,
+        "cy": 156.4,
+        "size": 48,
+        "weight": 800
+      }
+    },
+    {
+      "file": "08.png",
+      "shape": "rect",
+      "fmt": "DD.MM.YYYY",
+      "lang": null,
+      "sample": "18.12.2026",
+      "date": {
+        "cx": 204,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800
+      }
+    },
+    {
+      "file": "09.png",
+      "shape": "round",
+      "fmt": "DD.MM.YYYY",
+      "lang": null,
+      "sample": "18.12.2026",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800
+      }
+    },
+    {
+      "file": "10.png",
+      "shape": "oval",
+      "fmt": "DD.MM.YY",
+      "lang": null,
+      "sample": "18.12.26",
+      "date": {
+        "cx": 216,
+        "cy": 156.4,
+        "size": 48,
+        "weight": 800
+      }
+    },
+    {
+      "file": "11.png",
+      "shape": "rect",
+      "fmt": "DD MON YYYY",
+      "lang": "pt",
+      "sample": "18 DEZ 2026",
+      "date": {
+        "cx": 216,
+        "cy": 148.5,
+        "size": 51,
+        "weight": 800
+      }
+    },
+    {
+      "file": "12.png",
+      "shape": "oval",
+      "fmt": "DD MON YY",
+      "lang": "es",
+      "sample": "18 DIC 26",
+      "date": {
+        "cx": 216,
+        "cy": 139.2,
+        "size": 48,
+        "weight": 800
+      }
+    },
+    {
+      "file": "13.png",
+      "shape": "rect",
+      "fmt": "MON DD YYYY",
+      "lang": "en",
+      "sample": "DEC 18 2026",
+      "date": {
+        "cx": 216,
+        "cy": 148.5,
+        "size": 51,
+        "weight": 800
+      }
+    },
+    {
+      "file": "14.png",
+      "shape": "round",
+      "fmt": "DD.MM.YYYY",
+      "lang": null,
+      "sample": "18.12.2026",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800
+      }
+    },
+    {
+      "file": "15.png",
+      "shape": "oval",
+      "fmt": "DD MON YYYY",
+      "lang": "es",
+      "sample": "18 DIC 2026",
+      "date": {
+        "cx": 216,
+        "cy": 156.4,
+        "size": 48,
+        "weight": 800
+      }
+    }
+  ]
+}

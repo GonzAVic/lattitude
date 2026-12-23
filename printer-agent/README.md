@@ -13,8 +13,11 @@ celular ──POST /api/pedidos──▶ Cloudflare (D1: orders) ◀──GET /a
 ## Archivos
 
 - `agent.py` — el ciclo: pedir trabajo, imprimir, avisar resultado.
-- `ticket.py` — dibuja el ticket (384 px = 48 mm a 203 dpi, 1 bit, Departure Mono).
-- `fonts/` — Departure Mono (SIL OFL, ver `fonts/LICENSE`).
+- `ticket.py` — dibuja el ticket "Boarding pass R5b" (384 px = 48 mm a 203 dpi, 1 bit), en inglés, igual a
+  `design-assets/ticket-58mm/r5b/ticket.html` más CARRY-ON (productos y nota) para el barista.
+- `fonts/` — Antonio, Archivo y JetBrains Mono (SIL OFL, ver `fonts/OFL-*.txt`).
+- `stamps/` — los 16 sellos de pasaporte sin fecha (`stamps.json` dice dónde va). Si cambian en el HTML, regenerarlos:
+  `PLAYWRIGHT=<ruta a playwright> node design-assets/ticket-58mm/r5b/stamps.mjs`.
 - `lattitude-impresora.service` — systemd, arranca solo al encender.
 - `.env.example` — configuración (copiar a `.env`).
 
