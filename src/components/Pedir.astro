@@ -24,6 +24,7 @@ const cardHref = localePath("es", "/lealtad/");
     <div class="meta muted" data-pd-member-label>Pedir / Buscando tu tarjeta</div>
     <h1 data-pd-member-name>Un momento…</h1>
     <p data-pd-member-note hidden></p>
+    <a class="pd-trip hoverable" data-pd-trip data-pd-open-flights="hero" href="#vuelos" aria-haspopup="dialog" hidden></a>
     <a class="btn hoverable" data-pd-member-cta href={cardHref} hidden>Sacar mi tarjeta <ArrowIcon dir="right" /></a>
   </section>
 
@@ -86,11 +87,24 @@ const cardHref = localePath("es", "/lealtad/");
     <p class="meta muted pd-notes-hint">{extras.milkNote} Los extras se cobran en barra.</p>
   </section>
 
+  <!-- Vuelos: cada día de pedidos es un vuelo (src/lib/aeropuertos.ts). Aquí solo el resumen; el mapa vive en
+       el drawer "Tus vuelos" (abajo), que se abre desde el hero, esta tarjeta, la confirmación o /pedir/#vuelos. -->
+  <section class="menu-section pd-flights" data-pd-flights hidden>
+    <div class="menu-section-head">
+      <h2>Tus vuelos</h2>
+      <span class="meta muted">05 / Desde Mérida</span>
+    </div>
+    <p class="pd-f-now" data-pd-f-now></p>
+    <p class="pd-f-how" data-pd-f-how></p>
+    <p class="meta pd-f-sum" data-pd-f-sum hidden></p>
+    <button type="button" class="btn hoverable pd-f-open" data-pd-open-flights="card" aria-haspopup="dialog">Ver mapa de vuelos <ArrowIcon dir="right" /></button>
+  </section>
+
   <!-- Historial: los últimos pedidos de esta tarjeta, con "Pedir lo mismo" -->
   <section class="menu-section pd-history" data-pd-history hidden>
     <div class="menu-section-head">
       <h2>Tus pedidos</h2>
-      <span class="meta muted">05 / Para repetir</span>
+      <span class="meta muted">06 / Para repetir</span>
     </div>
     <ol class="pd-history-list" data-pd-history-list></ol>
   </section>
@@ -121,8 +135,8 @@ const cardHref = localePath("es", "/lealtad/");
         <div class="lg-pass-route">
           <div>
             <span class="meta muted">De</span>
-            <strong>LAT</strong>
-            <small>Lattitude</small>
+            <strong data-pd-s-from>MID</strong>
+            <small data-pd-s-from-city>Mérida</small>
           </div>
           <svg class="lg-pass-plane" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12h52" stroke-dasharray="3 4" /><path d="M48 5l10 7-10 7" /></svg>
           <div class="to">
@@ -157,6 +171,29 @@ const cardHref = localePath("es", "/lealtad/");
       <button type="button" class="btn pd-sheet-send hoverable" data-pd-send2 disabled>Enviar a barra <ArrowIcon dir="right" /></button>
     </div>
   </div>
+  <!-- Drawer "Tus vuelos": el mapa completo, los números y la lista; tocar un vuelo lo muestra en el mapa -->
+  <div class="pd-sheet pd-fsheet" id="vuelos" data-pd-fsheet role="dialog" aria-modal="true" aria-labelledby="pd-fsheet-title" hidden>
+    <div class="pd-sheet-backdrop" data-pd-fclose></div>
+    <div class="pd-sheet-panel pd-fsheet-panel">
+      <div class="pd-sheet-head">
+        <span class="meta" id="pd-fsheet-title">Tus vuelos / Desde Mérida</span>
+        <button type="button" class="pd-sheet-x hoverable" data-pd-fclose aria-label="Cerrar">×</button>
+      </div>
+      <p class="pd-f-now" data-pd-f-now></p>
+      <p class="pd-f-how" data-pd-f-how></p>
+      <dl class="pd-f-stats">
+        <div><dt class="meta muted">Vuelos</dt><dd data-pd-f-n>0</dd></div>
+        <div><dt class="meta muted">Países</dt><dd data-pd-f-countries>0</dd></div>
+        <div><dt class="meta muted">Kilómetros</dt><dd data-pd-f-km>0</dd><small class="meta muted" data-pd-f-laps></small></div>
+      </dl>
+      <div class="pd-f-map" data-pd-f-map></div>
+      <p class="meta muted pd-f-hint" data-pd-f-hint>Arrastra para moverte · toca un vuelo para verlo</p>
+      <ol class="pd-f-list" data-pd-f-list></ol>
+      <div class="pd-fsheet-foot" data-pd-f-foot hidden>
+        <button type="button" class="btn hoverable pd-share" data-pd-f-share>Compartir mis vuelos <ArrowIcon dir="right" /></button>
+      </div>
+    </div>
+  </div>
   <p class="pd-error" data-pd-error role="alert" hidden></p>
 
   <!-- Confirmación: número del pedido y su estado -->
@@ -166,6 +203,20 @@ const cardHref = localePath("es", "/lealtad/");
       <div class="pd-done-number" data-pd-done-number>00</div>
       <h2 data-pd-done-title>Pasa a pagar a la barra.</h2>
       <p data-pd-done-status class="meta">Enviado · esperando la impresora</p>
+      <!-- El destino del día: tablero de salidas que gira hasta mostrarlo, luego el mapa y compartir -->
+      <div class="pd-board" data-pd-board hidden>
+        <div class="pd-board-head meta"><span>Salida · Vuelo <b data-pd-b-no>LT 000</b></span><span data-pd-b-date></span></div>
+        <div class="pd-board-row">
+          <div><div class="pd-board-k meta">De</div><div class="pd-board-code" data-pd-b-from></div></div>
+          <div class="pd-board-arrow" aria-hidden="true">→</div>
+          <div><div class="pd-board-k meta">A</div><div class="pd-board-code" data-pd-b-to></div></div>
+        </div>
+        <div class="pd-board-city" data-pd-b-city></div>
+        <div class="pd-board-meta meta" data-pd-b-meta></div>
+      </div>
+      <div class="pd-f-map pd-done-map" data-pd-done-map hidden></div>
+      <button type="button" class="btn hoverable pd-share" data-pd-share hidden>Compartir mi vuelo <ArrowIcon dir="right" /></button>
+      <button type="button" class="pd-done-more hoverable" data-pd-open-flights="done" data-pd-done-more aria-haspopup="dialog" hidden>Ver todos mis vuelos →</button>
       <ul class="pd-done-items" data-pd-done-items></ul>
       <button type="button" class="btn hoverable" data-pd-again>Hacer otro pedido <ArrowIcon dir="right" /></button>
     </div>
@@ -200,6 +251,95 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-member[data-state="loading"] .pd-avatar{animation:pd-pulse 1.2s ease-in-out infinite}
   @keyframes pd-pulse{50%{opacity:.5}}
 
+  .pd-f-now{margin:22px 0 0;font-size:clamp(22px,3.4vw,32px);font-weight:700;letter-spacing:-.04em;line-height:1.1}
+  .pd-f-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;padding:14px 0;border-block:1px solid #000}
+  .pd-f-stats dd{margin:4px 0 0;font-size:clamp(24px,4vw,36px);font-weight:700;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+  .pd-trip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:36px;padding:0 14px;border:1px solid #000;border-radius:999px;color:#000;text-decoration:none;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
+  .pd-trip:hover{background:#000;color:#fff}
+  .pd-f-how{margin-top:8px;max-width:46ch;color:var(--secondary,#555);font-size:16px;line-height:1.45}
+  .pd-f-sum{margin-top:14px}
+  .pd-f-open{margin-top:20px}
+  .pd-fsheet .pd-sheet-panel.pd-fsheet-panel{padding-bottom:0}
+  @media (min-width:700px){ .pd-fsheet .pd-sheet-panel.pd-fsheet-panel{width:min(880px,calc(100% - 48px));padding-bottom:0} }
+  .pd-fsheet .pd-f-now{margin-top:4px}
+  .pd-f-hint{margin-top:10px}
+  .pd-fsheet-foot{position:sticky;bottom:0;margin:12px calc(-1 * var(--pad)) 0;padding:12px var(--pad) calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #000}
+  @media (min-width:700px){ .pd-fsheet-foot{margin-inline:-22px;padding-inline:22px} }
+  .pd-fsheet-foot[hidden]{display:none}
+  .pd-fsheet-foot .pd-share{margin-top:0}
+  .pd-done-more{display:block;margin:12px 0 0;padding:10px 0;min-height:44px;border:0;background:none;color:#000;cursor:pointer;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:underline;text-underline-offset:4px}
+  .pd-done-more[hidden]{display:none}
+  .pd-done-map{pointer-events:none}
+  .pd-f-stats small{display:block;margin-top:4px}
+  .pd-f-empty{margin-top:14px}
+  .pd-f-map{position:relative;margin-top:18px;max-width:880px;background:#f7f5f0;border:1px solid #000}
+  .pd-f-map :global(.vm-stage){touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .pd-f-map.is-grabbing :global(.vm-stage){cursor:grabbing}
+  .pd-f-map :global(.vm-svg){display:block;width:100%;height:auto;overflow:hidden}
+  .pd-f-map :global(.vm-ctrl){position:absolute;right:8px;bottom:8px;display:flex;border:1px solid #000;background:#fff}
+  .pd-f-map :global(.vm-ctrl button){width:40px;height:40px;border:0;background:none;color:#000;font:600 16px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;cursor:pointer}
+  .pd-f-map :global(.vm-ctrl button + button){border-left:1px solid #000}
+  .pd-f-map :global(.vm-ctrl button:hover){background:#000;color:#fff}
+  .pd-f-map :global(.vm-ctrl button[hidden]){display:none}
+  .pd-f-map :global(.vm-land){fill:none;stroke:#000;stroke-linecap:round;opacity:.42}
+  @media (max-width:599px){ .pd-f-map{margin-inline:calc(-1 * var(--pad));border-inline:0} }
+  .pd-f-map :global(.vm-arrow){fill:none;stroke:#000;stroke-width:1.4px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+  .pd-f-map :global(.is-last .vm-arrow){stroke-width:2.2px;animation:pd-show .3s 1.5s both}
+  @keyframes pd-show{from{opacity:0}}
+  .pd-f-map :global(.vm-next path){fill:none;stroke:#000;stroke-width:1.2px;vector-effect:non-scaling-stroke;stroke-dasharray:1 4;stroke-linecap:round;opacity:.55}
+  .pd-f-map :global(.vm-next circle){fill:#fff;stroke:#000;stroke-width:1.2px;vector-effect:non-scaling-stroke;stroke-dasharray:2 2}
+  .pd-f-map :global(.vm-next text){font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;fill:#000}
+  .pd-f-map :global(.vm-n){font-weight:400;opacity:.55}
+  .pd-f-map :global(.vm-grid){fill:none;stroke:#000;stroke-width:.5px;vector-effect:non-scaling-stroke;opacity:.18;stroke-dasharray:2 3}
+  .pd-f-map :global(.vm-labels){fill:#000;opacity:.5;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .pd-f-map :global(.vm-past){fill:none;stroke:#000;stroke-width:1.2px;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}
+  .pd-f-map :global(.vm-last){fill:none;stroke:#000;stroke-width:2.2px;vector-effect:non-scaling-stroke;stroke-linecap:round;animation:pd-fly 1.8s cubic-bezier(.4,0,.2,1) both}
+  @keyframes pd-fly{from{stroke-dasharray:0 100}to{stroke-dasharray:100 0}}
+  .pd-f-map :global(.vm-stop circle){fill:#000}
+  .pd-f-map :global(.vm-stop text){fill:#000;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}
+  .pd-f-map :global(.vm-code){font-weight:700}
+  .pd-f-map :global(.vm-cross){stroke:#000;stroke-width:1px;vector-effect:non-scaling-stroke}
+  .pd-f-map :global(.vm-ring){fill:none !important;stroke:#000;stroke-width:1.2px;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:pd-ring 2.4s ease-out infinite}
+  @keyframes pd-ring{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+  .pd-f-list{list-style:none;margin:18px 0 0;padding:0}
+  .pd-f-list :global(li){border-bottom:1px solid var(--line)}
+  .pd-f-list :global(.pd-f-row){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;width:100%;min-height:44px;padding:12px 8px;margin:0 -8px;width:calc(100% + 16px);border:0;background:none;color:#000;text-align:left;font:inherit;cursor:pointer}
+  .pd-f-list :global(.pd-f-row .meta){grid-column:1 / -2}
+  .pd-f-list :global(.pd-f-row .go){grid-column:-2;grid-row:1 / span 2;align-self:center;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.55}
+  .pd-f-list :global(.pd-f-row:hover),.pd-f-list :global(.pd-f-row[aria-pressed=true]){background:#f7f5f0}
+  .pd-f-list :global(.pd-f-row[aria-pressed=true] .go){opacity:1}
+  /* Un vuelo tocado en la lista: los demás se apagan en el mapa */
+  .pd-f-map :global(.has-focus .vm-leg){opacity:.15}
+  .pd-f-map :global(.has-focus .vm-leg.is-on){opacity:1}
+  .pd-f-map :global(.vm-leg.is-on .vm-past){stroke-dasharray:none;stroke-width:2.2px}
+  .pd-f-map.is-drawn :global(.vm-last),.pd-f-map.is-drawn :global(.vm-arrow){animation:none}
+  .pd-f-list :global(.r){font-weight:700;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+  .pd-f-list :global(.c){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Tablero de salidas (confirmación): fichas que giran, src/scripts/flap.ts */
+  .pd-board{margin-top:24px;padding:14px 14px 16px;background:#0a0a0a;color:#fff}
+  .pd-board[hidden]{display:none}
+  .pd-board-head{display:flex;justify-content:space-between;gap:12px;color:#fff;opacity:.7}
+  .pd-board-head b{font-weight:700}
+  .pd-board-row{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:10px;margin-top:14px}
+  .pd-board-k{color:#fff;opacity:.55;margin-bottom:6px}
+  .pd-board-arrow{justify-self:center;padding-bottom:6px;font:700 26px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .pd-board-code,.pd-board-city{display:flex;gap:3px}
+  .pd-board-code{font-size:clamp(30px,10vw,44px)}
+  .pd-board-city{margin-top:12px;font-size:min(24px,calc((min(100vw,520px) - 2 * var(--pad) - 28px) / (var(--n,8) * 1.2)))}
+  .pd-board-city:empty{display:none}
+  .pd-board :global(.fl-c){position:relative;display:inline-grid;place-items:center;width:1.12em;height:1.42em;border-radius:3px;background:#262626;color:#8a8a8a;font:700 1em/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;transition:transform .05s}
+  .pd-board :global(.fl-c::after){content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0a0a0a}
+  .pd-board :global(.fl-c.is-flip){transform:scaleY(.86)}
+  .pd-board :global(.fl-c.is-set){color:#fff}
+  .pd-board :global(.fl-c.is-space){background:none}
+  .pd-board-meta{margin-top:12px;color:#fff;opacity:0;transition:opacity .5s}
+  .pd-board-meta.is-in{opacity:.75}
+  .pd-done-map{margin-top:14px}
+  .pd-share{width:100%;margin-top:14px;background:#000;color:#fff}
+  .pd-share:hover{background:#fff;color:#000}
+  .pd-share[hidden],.pd-f-share[hidden]{display:none}
+  .pd-share[disabled],.pd-f-share[disabled]{opacity:.5;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){ .pd-f-map :global(.vm-last),.pd-f-map :global(.vm-ring){animation:none} }
   .pd-history-list{list-style:none;margin:0;padding:0}
   .pd-history-list :global(li){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
   .pd-history-list :global(.pd-h-items){font-size:18px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
@@ -257,9 +397,11 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-error.is-ok{border-color:#000;color:#000}
   .pd-error{position:fixed;left:var(--pad);right:var(--pad);bottom:92px;z-index:1101;margin:0;padding:12px 14px;background:#fff;border:1px solid #c0392b;color:#c0392b;font-size:14px;line-height:1.4}
 
-  .pd-done{position:fixed;inset:0;z-index:60;background:#fff;overflow:auto;display:flex;align-items:center;justify-content:center;padding:96px var(--pad) 48px}
+  .pd-done{position:fixed;inset:0;z-index:60;background:#fff;overflow:auto;display:flex;padding:96px var(--pad) 48px}
   .pd-done[hidden]{display:none}
-  .pd-done-inner{max-width:520px;width:100%}
+  /* franja blanca bajo la nav: al hacer scroll el texto no pasa por debajo del logo */
+  .pd-done::before{content:"";position:fixed;top:0;left:0;right:0;height:76px;background:#fff;z-index:2}
+  .pd-done-inner{max-width:520px;width:100%;margin:auto}
   .pd-done-number{font-size:clamp(120px,32vw,220px);font-weight:700;letter-spacing:-.07em;line-height:.85;margin-top:18px;font-variant-numeric:tabular-nums}
   .pd-done h2{margin:22px 0 0;font-size:clamp(30px,6vw,44px);letter-spacing:-.05em;line-height:.95}
   .pd-done [data-pd-done-status]{margin-top:16px}
@@ -271,6 +413,8 @@ const cardHref = localePath("es", "/lealtad/");
 
 <script>
   import { track } from "../scripts/analytics";
+  import { HOME, airport, km, type Airport } from "../lib/aeropuertos";
+  import type { Flight } from "../scripts/vuelos-mapa";
 
   type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
   type Card = { name: string; code: string; avatar: Avatar | null; savedAvatar?: Avatar | null };
@@ -296,6 +440,7 @@ const cardHref = localePath("es", "/lealtad/");
     let cardOk = false;
     let who = { name: "", full: "" }; // para el ticket del drawer
 
+    let memberName = "", avatarSvg: string | undefined; // para la imagen de compartir
     function showMember(state: "ok" | "none" | "no_avatar" | "offline", card?: Card, svg?: string) {
       member.dataset.state = state;
       const label = $("[data-pd-member-label]"), name = $("[data-pd-member-name]"), note = $("[data-pd-member-note]"), cta = $<HTMLAnchorElement>("[data-pd-member-cta]");
@@ -306,6 +451,7 @@ const cardHref = localePath("es", "/lealtad/");
         note.textContent = "Eliges aquí, pagas en barra.";
         note.hidden = false;
         if (svg) $("[data-pd-avatar]").innerHTML = svg;
+        memberName = card.name; avatarSvg = svg;
         who = { name: card.name.split(" ")[0], full: card.name.trim() };
         cardOk = true;
         loadHistory();
@@ -410,11 +556,12 @@ const cardHref = localePath("es", "/lealtad/");
       $("[data-pd-s-count]").textContent = String(p);
       $("[data-pd-s-total]").textContent = money(total);
       $("[data-pd-s-name]").textContent = who.name || "—";
-      // Destino tipo aeropuerto: 3 letras del nombre, sin acentos (Ana → ANA, Ángel → ANG)
-      const iata = who.name.normalize("NFD").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase();
-      $("[data-pd-s-iata]").textContent = iata || "···";
-      $("[data-pd-s-iata]").classList.toggle("is-empty", !iata);
-      $("[data-pd-s-full]").textContent = who.full || "—";
+      // El vuelo: sale de donde está; el destino de hoy, o sorpresa si es el primer pedido del día.
+      $("[data-pd-s-from]").textContent = trip.at.code;
+      $("[data-pd-s-from-city]").textContent = trip.at.city;
+      $("[data-pd-s-iata]").textContent = trip.today?.code ?? "???";
+      $("[data-pd-s-iata]").classList.toggle("is-empty", !trip.today);
+      $("[data-pd-s-full]").textContent = trip.today?.city ?? "Destino sorpresa";
       const notes = $<HTMLTextAreaElement>("[data-pd-notes]").value.trim(), np = $("[data-pd-s-notes]");
       np.textContent = notes ? `Nota: ${notes}` : ""; np.hidden = !notes;
     }
@@ -451,7 +598,7 @@ const cardHref = localePath("es", "/lealtad/");
     }
     $("[data-pd-view]").addEventListener("click", openSheet);
     $$("[data-pd-close]").forEach((b) => b.addEventListener("click", closeSheet));
-    addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+    addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!$("[data-pd-fsheet]").hidden) closeFlights(); else closeSheet(); });
     $("[data-pd-s-items]").addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>("button[data-s]");
       if (!b) return;
@@ -543,14 +690,14 @@ const cardHref = localePath("es", "/lealtad/");
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ card: cardToken(), order: orderToken, items: list.map(({ id, n }) => ({ id, n })), notes: $<HTMLTextAreaElement>("[data-pd-notes]").value }),
         });
-        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; number?: number; name?: string; error?: string };
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; number?: number; name?: string; error?: string; flight?: { from: Airport; to: Airport } | null };
         if (!res.ok || !data.ok) {
           showError(ERRORS[data.error ?? ""] ?? "No se pudo enviar. Revisa tu conexión o pide en barra.");
           refresh();
           return;
         }
         track("order_sent", { pieces: pieces(), source: "pedir" });
-        done(data.number!, data.name ?? "", list, orderToken);
+        done(data.number!, data.name ?? "", list, orderToken, data.flight ?? null);
       } catch {
         showError("No se pudo enviar. Revisa tu conexión o pide en barra.");
         refresh();
@@ -564,7 +711,7 @@ const cardHref = localePath("es", "/lealtad/");
       printed: "Ticket impreso · ya lo están preparando",
       failed: "No salió el ticket · avisa en barra",
     };
-    function done(number: number, name: string, list: { name: string; n: number }[], token: string) {
+    function done(number: number, name: string, list: { name: string; n: number }[], token: string, flight: { from: Airport; to: Airport } | null) {
       $("[data-pd-done-number]").textContent = String(number).padStart(2, "0");
       $("[data-pd-done-title]").textContent = `Pasa a pagar a la barra${name ? `, ${name.split(" ")[0]}` : ""}.`;
       $("[data-pd-done-items]").innerHTML = "";
@@ -574,6 +721,7 @@ const cardHref = localePath("es", "/lealtad/");
         $("[data-pd-done-items]").append(li);
       }
       $("[data-pd-done]").hidden = false;
+      reveal(number, name, flight);
       qty.clear(); $<HTMLTextAreaElement>("[data-pd-notes]").value = ""; orderToken = newOrderToken(); refresh();
       let tries = 0;
       const poll = async () => {
@@ -585,17 +733,194 @@ const cardHref = localePath("es", "/lealtad/");
       };
       setTimeout(poll, 1500);
     }
+    // El destino: el tablero gira hasta mostrarlo; luego se dibuja la ruta y aparece "Compartir mi vuelo".
+    let shareBlob: Promise<Blob> | null = null, shareTrip: Flight[] = [];
+    async function reveal(number: number, name: string, flight: { from: Airport; to: Airport } | null) {
+      const board = $("[data-pd-board]"), mapEl = $("[data-pd-done-map]"), share = $<HTMLButtonElement>("[data-pd-share]");
+      const more = $("[data-pd-done-more]");
+      board.hidden = !flight; mapEl.hidden = true; share.hidden = true; more.hidden = true; shareBlob = null;
+      if (!flight) return;
+      const day = today;
+      shareTrip = flightsNow.length && flightsNow[flightsNow.length - 1].day === day
+        ? flightsNow : [...flightsNow, { day, from: flight.from, to: flight.to }];
+      try { localStorage.setItem("lattitude-vuelos-vistos", String(shareTrip.length)); } catch {}
+      showFlights(shareTrip); // el resumen, la lista y el drawer ya con el vuelo de hoy
+      $("[data-pd-b-no]").textContent = `LT ${String(number).padStart(3, "0")}`;
+      $("[data-pd-b-date]").textContent = fecha(day).toUpperCase();
+      const meta = $("[data-pd-b-meta]");
+      meta.classList.remove("is-in");
+      meta.textContent = `${flight.to.country} · ${km(flight.from, flight.to).toLocaleString("es-MX")} km desde ${flight.from.city}`;
+      const city = $("[data-pd-b-city]");
+      city.innerHTML = "";
+      const [{ flap }, { flightsMap }] = await Promise.all([import("../scripts/flap"), import("../scripts/vuelos-mapa")]);
+      flap($("[data-pd-b-from]"), flight.from.code, { steps: 2 });
+      await flap($("[data-pd-b-to]"), flight.to.code, { delay: 350, steps: 16, stagger: 5 });
+      await flap(city, flight.to.city, { steps: 5, stagger: 1 });
+      meta.classList.add("is-in");
+      track("flight_revealed", { to: flight.to.code });
+      mapEl.hidden = false;
+      // Solo para ver (sin gestos ni botones): el mapa que se mueve está en "Ver todos mis vuelos".
+      mapEl.innerHTML = flightsMap(shareTrip, home, { px: mapEl.clientWidth || 360 });
+      share.hidden = false;
+      more.hidden = false;
+      shareBlob = makeImage(shareTrip, name, number);
+    }
+
+    // Imagen para compartir: se prepara antes del toque, para que la hoja de compartir abra al instante.
+    async function makeImage(flights: Flight[], name: string, number?: number) {
+      const { flightImage } = await import("../scripts/compartir-vuelo");
+      return flightImage({ flights, name: name || memberName, avatarSvg, number });
+    }
+    async function share(btn: HTMLButtonElement, blob: Promise<Blob>, flights: Flight[], source: string) {
+      btn.disabled = true;
+      try {
+        const { shareFlight } = await import("../scripts/compartir-vuelo");
+        const r = await shareFlight(await blob, flights);
+        track("flight_shared", { result: r, source });
+        if (r === "saved") showError("Imagen guardada: súbela a tus historias y etiqueta a @lattitudecoffee.", true);
+      } catch {
+        showError("No se pudo crear la imagen. Intenta otra vez.");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    $<HTMLButtonElement>("[data-pd-share]").addEventListener("click", (e) => {
+      shareBlob ??= makeImage(shareTrip, memberName);
+      share(e.currentTarget as HTMLButtonElement, shareBlob, shareTrip, "pedir_done");
+    });
+    let listBlob: Promise<Blob> | null = null;
+    const fShare = $<HTMLButtonElement>("[data-pd-f-share]");
+    fShare.addEventListener("pointerdown", () => { listBlob ??= makeImage(flightsNow, memberName); });
+    fShare.addEventListener("click", () => {
+      listBlob ??= makeImage(flightsNow, memberName);
+      share(fShare, listBlob, flightsNow, "pedir_flights");
+    });
+
     $("[data-pd-again]").addEventListener("click", () => { $("[data-pd-done]").hidden = true; loadHistory(); window.scrollTo({ top: 0 }); });
 
     // --- Historial: "Tus pedidos" y "Pedir lo mismo"
     type Past = { number: number; day: string; time: string; status: string; items: { id: string; name: string; n: number; available: boolean }[] };
     const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
     const fecha = (day: string) => `${Number(day.slice(8, 10))} ${MESES[Number(day.slice(5, 7)) - 1]}`;
+    // --- Vuelos: dónde está (de dónde sale el siguiente) y el mapa
+    const home = airport(HOME)!;
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Merida" }).format(new Date()); // YYYY-MM-DD
+    let trip: { at: Airport; today: Airport | null } = { at: home, today: null };
+    type MapCtl = { destroy(): void; focus(i: number | null): void };
+    let mapCtl: MapCtl | undefined;
+    let mapFor: Flight[] | null = null; // con qué vuelos está dibujado el mapa del drawer
+    let flightsNow: Flight[] = [];
+    let flightsLoaded = false;
+    const setAll = (sel: string, text: string) => $$(sel).forEach((e) => (e.textContent = text));
+    function showFlights(flights: Flight[]) {
+      flightsNow = flights;
+      listBlob = null;
+      $("[data-pd-f-foot]").hidden = flights.length === 0;
+      const last = flights[flights.length - 1];
+      // Si ya pidió hoy, el vuelo de hoy se repite: sale del origen de hoy y el destino ya se sabe.
+      trip = last ? (last.day === today ? { at: last.from, today: last.to } : { at: last.to, today: null }) : { at: home, today: null };
+      if (!sheet.hidden) refresh();
+      $("[data-pd-flights]").hidden = false;
+      // Hero: dónde está y la entrada al mapa (abre el drawer)
+      const teaser = $<HTMLAnchorElement>("[data-pd-trip]");
+      teaser.textContent = last ? `Estás en ${last.to.city} · Ver mis vuelos` : "Tu primer vuelo sale de Mérida · Cómo funciona";
+      teaser.hidden = false;
+      setAll("[data-pd-f-now]", last ? `Estás en ${last.to.city}, ${last.to.country}.` : "Tu primer vuelo sale de Mérida.");
+      // El juego en una frase, para quien no lo conoce (no lo hagas pensar)
+      setAll("[data-pd-f-how]", `Cada día que pides aquí es un vuelo a un destino sorpresa. ${
+        trip.today ? `Hoy ya volaste a ${trip.today.city}; mañana sales de ahí.` : `Tu próximo vuelo sale de ${trip.at.city}.`}`);
+      const countries = new Set(flights.map((f) => f.to.country).filter((c) => c !== home.country)).size;
+      const total = flights.reduce((a, f) => a + km(f.from, f.to), 0);
+      const sum = $("[data-pd-f-sum]");
+      sum.hidden = !last;
+      sum.textContent = `${flights.length} ${flights.length === 1 ? "vuelo" : "vuelos"} · ${countries} ${countries === 1 ? "país" : "países"} · ${total.toLocaleString("es-MX")} km`;
+      $("[data-pd-f-n]").textContent = String(flights.length);
+      $("[data-pd-f-countries]").textContent = String(countries);
+      $("[data-pd-f-km]").textContent = total.toLocaleString("es-MX");
+      const laps = total / 40075; // vueltas al mundo por el ecuador
+      $("[data-pd-f-laps]").textContent = total ? `${laps < 10 ? laps.toFixed(1) : Math.round(laps)} ${laps >= 0.95 && laps < 1.05 ? "vuelta" : "vueltas"} al mundo` : "";
+      $("[data-pd-f-hint]").textContent = flights.length ? "Arrastra para moverte · toca un vuelo para verlo" : "Pide y descubre a dónde vas: el destino es sorpresa";
+      // Lista: del más nuevo al más viejo; cada vuelo es un botón que lo muestra en el mapa
+      const list = $("[data-pd-f-list]");
+      list.innerHTML = "";
+      flights.forEach((f, i) => {
+        const li = document.createElement("li");
+        const b = Object.assign(document.createElement("button"), { type: "button", className: "pd-f-row" });
+        b.dataset.leg = String(i);
+        b.setAttribute("aria-pressed", "false");
+        b.append(
+          Object.assign(document.createElement("span"), { className: "r", textContent: `${f.from.code} → ${f.to.code}` }),
+          Object.assign(document.createElement("span"), { className: "c", textContent: `${f.to.city}, ${f.to.country}` }),
+          Object.assign(document.createElement("span"), { className: "go", textContent: "Ver" }),
+          Object.assign(document.createElement("span"), { className: "meta muted", textContent: `${fecha(f.day)} · ${km(f.from, f.to).toLocaleString("es-MX")} km` }),
+        );
+        li.append(b);
+        list.prepend(li);
+      });
+      if (!fsheet.hidden) mountMap();
+      // /pedir/#vuelos: abrir el drawer en cuanto hay datos (una vez)
+      if (!flightsLoaded && location.hash === "#vuelos") openFlights("link", false);
+      flightsLoaded = true;
+    }
+
+    // --- Drawer "Tus vuelos"
+    const fsheet = $("[data-pd-fsheet]");
+    let fFocus: HTMLElement | null = null;
+    async function mountMap() {
+      if (fsheet.hidden || mapFor === flightsNow) return;
+      mapFor = flightsNow;
+      const { mountFlightsMap } = await import("../scripts/vuelos-mapa");
+      // El último vuelo se anima solo la primera vez que se ve.
+      let seen = 0;
+      try { seen = Number(localStorage.getItem("lattitude-vuelos-vistos")) || 0; localStorage.setItem("lattitude-vuelos-vistos", String(flightsNow.length)); } catch {}
+      mapCtl?.destroy();
+      mapCtl = mountFlightsMap($("[data-pd-f-map]"), flightsNow, home, { next: !trip.today, animate: flightsNow.length > seen });
+    }
+    function openFlights(source: string, push = true) {
+      if (!fsheet.hidden) return;
+      if (!sheet.hidden) closeSheet();
+      fFocus = document.activeElement as HTMLElement;
+      fsheet.hidden = false;
+      lockScroll();
+      $<HTMLButtonElement>("[data-pd-fsheet] .pd-sheet-x").focus();
+      // Con #vuelos en el historial, "atrás" (Android, gesto de iPhone) cierra el drawer en vez de salir de la página.
+      if (push && location.hash !== "#vuelos") history.pushState({ vuelos: true }, "", "#vuelos");
+      mountMap();
+      track("flights_opened", { source, flights: flightsNow.length });
+    }
+    function closeFlights(fromHistory = false) {
+      if (fsheet.hidden) return;
+      fsheet.hidden = true;
+      unlockScroll();
+      fFocus?.focus({ preventScroll: true });
+      if (fromHistory) return;
+      if (history.state?.vuelos) history.back();
+      else if (location.hash === "#vuelos") history.replaceState(history.state, "", location.pathname + location.search);
+    }
+    $$<HTMLElement>("[data-pd-open-flights]").forEach((b) => b.addEventListener("click", (e) => {
+      e.preventDefault();
+      openFlights(b.dataset.pdOpenFlights ?? "other");
+    }));
+    $$("[data-pd-fclose]").forEach((b) => b.addEventListener("click", () => closeFlights()));
+    addEventListener("popstate", () => { if (location.hash === "#vuelos") openFlights("history", false); else closeFlights(true); });
+    // Tocar un vuelo de la lista: se resalta y el mapa lo encuadra; tocarlo otra vez regresa a todos.
+    $("[data-pd-f-list]").addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>(".pd-f-row");
+      if (!b || !mapCtl) return;
+      const was = b.getAttribute("aria-pressed") === "true";
+      $$(".pd-f-row").forEach((r) => r.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", String(!was));
+      mapCtl.focus(was ? null : Number(b.dataset.leg));
+      $("[data-pd-f-map]").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (!was) track("flight_focused", { to: flightsNow[Number(b.dataset.leg)]?.to.code });
+    });
+
     async function loadHistory() {
       const box = $("[data-pd-history]"), list = $("[data-pd-history-list]");
       const r = await fetch("/api/pedidos/historial", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ card: cardToken() }),
-      }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { orders?: Past[] } | null;
+      }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { orders?: Past[]; flights?: Flight[] } | null;
+      showFlights(r?.flights ?? []);
       const orders = r?.orders ?? [];
       box.hidden = orders.length === 0;
       list.innerHTML = "";

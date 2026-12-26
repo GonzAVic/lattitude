@@ -9,8 +9,9 @@ import { json } from "../../../src/lib/longitude-server";
 import { TZ } from "../../../src/lib/longitude-rules";
 import { EXPIRE_MIN, PRINT_LEASE_MIN, printerAuthorized, type Avatar, type OrderItem, type PedidosCtx } from "../../../src/lib/pedidos";
 import { bustSvg } from "../../../src/scripts/peeps";
+import { airport } from "../../../src/lib/aeropuertos";
 
-type Row = { id: number; number: number; day: string; name: string; avatar: string; items: string; notes: string | null; created_at: string; member_code: string };
+type Row = { id: number; number: number; day: string; name: string; avatar: string; items: string; notes: string | null; created_at: string; member_code: string; origin: string | null; dest: string | null };
 
 const merida = (utc: string) =>
   new Intl.DateTimeFormat("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(`${utc.replace(" ", "T")}Z`));
@@ -28,7 +29,7 @@ export async function onRequestGet({ request, env }: PedidosCtx) {
   const job = await env.DB.prepare(
     `UPDATE orders SET status = 'printing', updated_at = datetime('now')
      WHERE id = (SELECT id FROM orders WHERE status = 'pending' ORDER BY id LIMIT 1) AND status = 'pending'
-     RETURNING id, number, day, name, avatar, items, notes, created_at, member_code`,
+     RETURNING id, number, day, name, avatar, items, notes, created_at, member_code, origin, dest`,
   ).first<Row>();
   if (!job) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 
@@ -43,6 +44,9 @@ export async function onRequestGet({ request, env }: PedidosCtx) {
     member_code: job.member_code,
     items: items.map((i) => ({ name: i.name, n: i.n })), // el ticket no lleva precios: se cobra en barra
     notes: job.notes ?? "",
+    // El vuelo (FROM → TO del ticket): { code, city, country, lat, lon }; null en pedidos de antes de los vuelos.
+    origin: airport(job.origin) ?? null,
+    dest: airport(job.dest) ?? null,
     avatar,
     // El dibujo ya armado (Open Peeps, líneas negras): la Pi solo lo convierte a imagen.
     avatar_svg: bustSvg(avatar),

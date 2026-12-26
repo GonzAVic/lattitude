@@ -39,6 +39,11 @@ MONTHS = {
     "nl": ["JAN", "FEB", "MRT", "APR", "MEI", "JUN", "JUL", "AUG", "SEP", "OKT", "NOV", "DEC"],
 }
 
+# Sello de cada aeropuerto que tiene uno (orden de stamps/: el de STAMPS en ticket.html). Si el destino
+# del vuelo tiene sello, sale ese; si no, uno al azar.
+STAMP_BY_AIRPORT = {code: i for i, code in enumerate(
+    ["CDG", "NRT", "FCO", "AMS", "BER", "LIS", "ICN", "ATH", "IST", "CAI", "KEF", "GRU", "EZE", "JFK", "VIE", "MAD"])}
+
 # ---------- fuentes ----------
 
 _FILES = {"mono": "JetBrainsMono-VF.ttf", "antonio": "Antonio-VF.ttf", "archivo": "Archivo-VF.ttf"}
@@ -203,6 +208,12 @@ def render(job: dict, rng: random.Random | None = None, stamp_index: int | None 
     items = [i for i in job.get("items", []) if i.get("n")]
     pieces = sum(int(i["n"]) for i in items)
     first_ascii = ascii_letters(first).upper()
+    # Vuelo: de origin a dest (aeropuertos de /api/impresora/siguiente). Sin vuelo (pedidos de antes):
+    # de LAT a las 3 letras del nombre, como antes.
+    origin, dest = job.get("origin") or {}, job.get("dest") or {}
+    flight = bool(origin.get("code") and dest.get("code"))
+    if stamp_index is None and flight:
+        stamp_index = STAMP_BY_AIRPORT.get(dest["code"])
 
     T = {
         "number": f"Nº {number:03d}",
@@ -211,11 +222,13 @@ def render(job: dict, rng: random.Random | None = None, stamp_index: int | None 
         "date": f"{MONTHS['en'][mm - 1]} {dd:02d} {yy}",
         "class": "FIRST",
         "boarded": f"{mm:02d}·{dd:02d}·{yy % 100:02d}",
-        "from": "LAT", "fromNote": "Where you were",
-        "to": (first_ascii[:3] or "YOU"), "toNote": "21°01'N 89°34'W",
+        "from": origin["code"] if flight else "LAT",
+        "fromNote": origin.get("city", "") if flight else "Where you were",
+        "to": dest["code"] if flight else (first_ascii[:3] or "YOU"),
+        "toNote": dest.get("city", "") if flight else "21°01'N 89°34'W",
         "gate": "BAR", "seat": f"{pieces:02d}", "boarding": str(job.get("time", "")),
     }
-    mrz1 = f"M1{first_ascii[:7]}<{ascii_letters(rest[-1])[:1].upper() if rest else ''}<<<MID<LTD<{number:03d}<{mm:02d}{dd:02d}"
+    mrz1 = f"M1{first_ascii[:7]}<{ascii_letters(rest[-1])[:1].upper() if rest else ''}<<<{T['from']}<{T['to']}<{number:03d}<{mm:02d}{dd:02d}"
     mrz = [mrz1[:30].ljust(30, "<"), "NOTHING<BY<ACCIDENT".ljust(30, "<")]
 
     mono = lambda w, s: font("mono", w, s)  # noqa: E731
@@ -342,5 +355,7 @@ SAMPLE = {
     "name": "Ana Pérez",
     "items": [{"name": "Dirty horchata", "n": 1}, {"name": "Latte", "n": 2}, {"name": "Grilled cheese sandwich", "n": 1}],
     "notes": "Leche de avena, menos hielo",
+    "origin": {"code": "MID", "city": "Mérida", "country": "México", "lat": 20.94, "lon": -89.66},
+    "dest": {"code": "LIS", "city": "Lisboa", "country": "Portugal", "lat": 38.77, "lon": -9.13},
     "avatar_svg": None,
 }
