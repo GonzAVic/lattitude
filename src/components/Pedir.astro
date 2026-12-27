@@ -28,8 +28,8 @@ const cardHref = localePath("es", "/lealtad/");
     <a class="btn hoverable" data-pd-member-cta href={cardHref} hidden>Sacar mi tarjeta <ArrowIcon dir="right" /></a>
     <!-- Sin tarjeta: pedir como invitado (nombre y avatar, guardados en este celular) o sacar la tarjeta -->
     <div class="pd-none-ctas" data-pd-none-ctas hidden>
-      <button type="button" class="btn hoverable" data-pd-guest-open aria-haspopup="dialog">Pedir como invitado <ArrowIcon dir="right" /></button>
-      <a class="pd-card-link hoverable" href={cardHref}>O saca tu tarjeta y junta sellos</a>
+      <button type="button" class="btn hoverable" data-pd-guest-open aria-haspopup="dialog">Pedir con mi nombre <ArrowIcon dir="right" /></button>
+      <a class="pd-card-link hoverable" href={cardHref}>¿Quieres sellos? Saca tu tarjeta</a>
     </div>
     <p class="pd-guest-bar meta" data-pd-guest-bar hidden>
       <button type="button" class="hoverable" data-pd-guest-edit aria-haspopup="dialog">Cambiar nombre o avatar</button>
@@ -210,7 +210,7 @@ const cardHref = localePath("es", "/lealtad/");
     <div class="pd-sheet-backdrop" data-pd-gclose></div>
     <form class="pd-sheet-panel" data-pd-gform novalidate>
       <div class="pd-sheet-head">
-        <span class="meta" id="pd-gsheet-title">Pedir como invitado</span>
+        <span class="meta" id="pd-gsheet-title">Tu nombre para el pedido</span>
         <button type="button" class="pd-sheet-x hoverable" data-pd-gclose aria-label="Cerrar">×</button>
       </div>
       <h2 class="pd-g-title">Tu nombre y tu avatar van en el ticket.</h2>
@@ -546,7 +546,7 @@ const cardHref = localePath("es", "/lealtad/");
         loadHistory();
       } else if (state === "offline") {
         label.textContent = "Pedir / Tarjeta guardada";
-        name.textContent = "Pide desde tu mesa.";
+        name.textContent = "Hola de nuevo.";
         note.textContent = "Eliges aquí, pagas en barra.";
         note.hidden = false;
         cardOk = true;
@@ -559,9 +559,10 @@ const cardHref = localePath("es", "/lealtad/");
         cta.innerHTML = cta.innerHTML.replace("Sacar mi tarjeta", "Elegir mi avatar");
         cta.hidden = false;
       } else {
-        label.textContent = "Pedir / En barra";
-        name.textContent = "Pide desde tu mesa.";
-        note.textContent = "Eliges aquí, pagas en barra. Pide como invitado con tu nombre y un avatar, o con tu tarjeta de lealtad.";
+        // Primera visita / sin tarjeta: lo que más frena es creer que hay que registrarse. Sin registro, solo el nombre.
+        label.textContent = "Pedir / 1 minuto";
+        name.textContent = "Pide sin registrarte.";
+        note.textContent = "Solo tu nombre. Pagas en barra.";
         note.hidden = false;
         cardOk = false;
       }
@@ -733,7 +734,12 @@ const cardHref = localePath("es", "/lealtad/");
         box.append(b);
       }
     }
-    async function openGuest(source: string) {
+    let gThenSend = false; // abierto desde "Enviar a barra": al guardar, se envía el pedido
+    async function openGuest(source: string, thenSend = false) {
+      gThenSend = thenSend;
+      $("#pd-gsheet-title").textContent = thenSend ? "Antes de enviar" : "Tu nombre para el pedido";
+      $(".pd-g-title").textContent = thenSend ? "¿A nombre de quién?" : "Tu nombre y tu avatar van en el ticket.";
+      $("[data-pd-gform] button[type=submit]").firstChild!.textContent = thenSend ? `Enviar a barra · ${$("[data-pd-total]").textContent} ` : "Listo, a pedir ";
       const P = await import("../scripts/peeps");
       gState = readPeep() ?? P.sampleState(Math.random().toString(36).slice(2));
       $<HTMLInputElement>("[data-pd-gname]").value = readGuest()?.name ?? "";
@@ -782,8 +788,9 @@ const cardHref = localePath("es", "/lealtad/");
         localStorage.setItem(PEEP_KEY, JSON.stringify(gState));
       } catch {}
       closeGuest();
-      track("guest_saved", {});
+      track("guest_saved", { then_send: gThenSend });
       await showGuestOrNone();
+      if (gThenSend && pieces() > 0) send.click();
     });
     $("[data-pd-s-items]").addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>("button[data-s]");
@@ -828,8 +835,9 @@ const cardHref = localePath("es", "/lealtad/");
       if (p > 0) label.innerHTML = `${piezas} · <u>Ver</u> <span aria-hidden="true">↑</span>`;
       else label.textContent = piezas;
       $("[data-pd-total]").textContent = `$${total}`;
-      $<HTMLButtonElement>("[data-pd-send]").disabled = !cardOk || p === 0;
-      $<HTMLButtonElement>("[data-pd-send2]").disabled = !cardOk || p === 0;
+      // Activo con algo en el pedido, aunque no haya nombre: al tocarlo se pide justo ahí (ver send).
+      $<HTMLButtonElement>("[data-pd-send]").disabled = p === 0;
+      $<HTMLButtonElement>("[data-pd-send2]").disabled = p === 0;
       $<HTMLButtonElement>("[data-pd-view]").disabled = p === 0;
       if (!sheet.hidden) { if (p === 0) closeSheet(); else renderSheet(total); }
       try { sessionStorage.setItem(CART_KEY, JSON.stringify(Object.fromEntries(qty))); } catch {}
@@ -869,6 +877,11 @@ const cardHref = localePath("es", "/lealtad/");
 
     const send = $<HTMLButtonElement>("[data-pd-send]");
     send.addEventListener("click", async () => {
+      // Sin nombre todavía: se pide en ese momento (drawer del nombre) y al guardarlo se envía solo.
+      if (!cardOk) {
+        if (member.dataset.state === "no_avatar") return showError(ERRORS.no_avatar);
+        return openGuest("send", true);
+      }
       send.disabled = true;
       const list = items.filter((el) => (qty.get(el.dataset.pdItem!) ?? 0) > 0)
         .map((el) => ({ id: el.dataset.pdItem!, n: qty.get(el.dataset.pdItem!)!, name: el.dataset.name! }));
