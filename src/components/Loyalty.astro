@@ -1908,3 +1908,13 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     });
   }
 </script>
+
+<script>
+  // Invitado de /pedir/ (2026-12-26): quien pidió sin tarjeta ya dejó su nombre en este celular
+  // (lattitude-guest). Se pone en el formulario; el avatar ya lo toma el editor de lattitude-peep.
+  try {
+    const g = JSON.parse(localStorage.getItem("lattitude-guest") ?? "null") as { name?: string } | null;
+    const input = document.querySelector<HTMLInputElement>("#lt-name");
+    if (g?.name && input && !input.value) { input.value = g.name; input.dispatchEvent(new Event("input", { bubbles: true })); }
+  } catch {}
+</script>

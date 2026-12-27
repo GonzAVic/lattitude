@@ -26,6 +26,16 @@ const cardHref = localePath("es", "/lealtad/");
     <p data-pd-member-note hidden></p>
     <a class="pd-trip hoverable" data-pd-trip data-pd-open-flights="hero" href="#vuelos" aria-haspopup="dialog" hidden></a>
     <a class="btn hoverable" data-pd-member-cta href={cardHref} hidden>Sacar mi tarjeta <ArrowIcon dir="right" /></a>
+    <!-- Sin tarjeta: pedir como invitado (nombre y avatar, guardados en este celular) o sacar la tarjeta -->
+    <div class="pd-none-ctas" data-pd-none-ctas hidden>
+      <button type="button" class="btn hoverable" data-pd-guest-open aria-haspopup="dialog">Pedir como invitado <ArrowIcon dir="right" /></button>
+      <a class="pd-card-link hoverable" href={cardHref}>O saca tu tarjeta y junta sellos</a>
+    </div>
+    <p class="pd-guest-bar meta" data-pd-guest-bar hidden>
+      <button type="button" class="hoverable" data-pd-guest-edit aria-haspopup="dialog">Cambiar nombre o avatar</button>
+      <span aria-hidden="true">·</span>
+      <a class="hoverable" href={cardHref}>Sacar mi tarjeta</a>
+    </p>
   </section>
 
   <!-- Tabs del menú: siempre visibles arriba (sticky) -->
@@ -194,6 +204,36 @@ const cardHref = localePath("es", "/lealtad/");
       </div>
     </div>
   </div>
+  <!-- Drawer "Pedir como invitado": nombre y avatar (lattitude-guest y lattitude-peep en localStorage;
+       /lealtad/ los toma para crear la tarjeta) -->
+  <div class="pd-sheet pd-gsheet" data-pd-gsheet role="dialog" aria-modal="true" aria-labelledby="pd-gsheet-title" hidden>
+    <div class="pd-sheet-backdrop" data-pd-gclose></div>
+    <form class="pd-sheet-panel" data-pd-gform novalidate>
+      <div class="pd-sheet-head">
+        <span class="meta" id="pd-gsheet-title">Pedir como invitado</span>
+        <button type="button" class="pd-sheet-x hoverable" data-pd-gclose aria-label="Cerrar">×</button>
+      </div>
+      <h2 class="pd-g-title">Tu nombre y tu avatar van en el ticket.</h2>
+      <label class="pd-g-field">
+        <span class="meta">Nombre</span>
+        <input type="text" data-pd-gname maxlength="40" autocomplete="given-name" enterkeyhint="done" placeholder="Cómo te llamamos en barra" required />
+      </label>
+      <div class="pd-g-avatar">
+        <div class="pd-g-preview" data-pd-gpreview aria-hidden="true"></div>
+        <button type="button" class="pd-add hoverable" data-pd-grandom>Otro al azar</button>
+      </div>
+      <div class="pd-g-tabs" role="tablist" aria-label="Avatar">
+        <button type="button" role="tab" aria-selected="true" data-pd-gpart="head">Cabeza</button>
+        <button type="button" role="tab" aria-selected="false" data-pd-gpart="face">Cara</button>
+        <button type="button" role="tab" aria-selected="false" data-pd-gpart="facialHair">Barba</button>
+        <button type="button" role="tab" aria-selected="false" data-pd-gpart="accessories">Accesorios</button>
+      </div>
+      <div class="pd-g-options" data-pd-goptions role="tabpanel"></div>
+      <p class="pd-g-error" data-pd-gerror role="alert" hidden></p>
+      <button type="submit" class="btn hoverable pd-sheet-send">Listo, a pedir <ArrowIcon dir="right" /></button>
+      <p class="meta muted pd-g-hint">Se guarda en este celular. Cuando saques tu tarjeta, tu nombre, tu avatar y tus vuelos ya van a estar ahí.</p>
+    </form>
+  </div>
   <p class="pd-error" data-pd-error role="alert" hidden></p>
 
   <!-- Confirmación: número del pedido y su estado -->
@@ -218,6 +258,7 @@ const cardHref = localePath("es", "/lealtad/");
       <button type="button" class="btn hoverable pd-share" data-pd-share hidden>Compartir mi vuelo <ArrowIcon dir="right" /></button>
       <button type="button" class="pd-done-more hoverable" data-pd-open-flights="done" data-pd-done-more aria-haspopup="dialog" hidden>Ver todos mis vuelos →</button>
       <ul class="pd-done-items" data-pd-done-items></ul>
+      <a class="pd-done-card hoverable" data-pd-done-card href={cardHref} hidden>Saca tu tarjeta: junta sellos y conserva tus vuelos →</a>
       <button type="button" class="btn hoverable" data-pd-again>Hacer otro pedido <ArrowIcon dir="right" /></button>
     </div>
   </div>
@@ -232,6 +273,28 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-avatar{width:clamp(96px,12vw,128px);height:clamp(96px,12vw,128px);margin-bottom:16px;background:#f7f5f0;border-radius:50%;overflow:hidden}
   .pd-avatar :global(svg){display:block;width:100%;height:100%}
   .pd-member .btn{margin-top:20px}
+  .pd-none-ctas{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .pd-none-ctas[hidden],.pd-guest-bar[hidden],.pd-done-card[hidden]{display:none}
+  .pd-card-link{color:#000;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+  .pd-guest-bar{display:flex;gap:10px;align-items:center;margin-top:14px}
+  .pd-guest-bar button,.pd-guest-bar a{padding:0;border:0;background:none;color:#000;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .pd-g-title{margin:4px 0 16px;font-size:24px;letter-spacing:-.04em;line-height:1.05}
+  .pd-g-field{display:block}
+  .pd-g-field input{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #000;border-radius:0;font:inherit;font-size:16px}
+  .pd-g-avatar{display:flex;align-items:center;gap:16px;margin-top:16px}
+  .pd-g-preview{width:88px;height:88px;border-radius:50%;overflow:hidden;background:#f7f5f0;flex-shrink:0}
+  .pd-g-preview :global(svg){display:block;width:100%;height:100%}
+  .pd-g-tabs{display:flex;gap:6px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
+  .pd-g-tabs button{flex:1 0 auto;min-height:36px;padding:0 10px;border:1px solid #000;border-radius:999px;background:#fff;color:#000;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+  .pd-g-tabs button[aria-selected=true]{background:#000;color:#fff}
+  .pd-g-options{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,64px);grid-auto-columns:64px;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+  .pd-g-options :global(button){width:64px;height:64px;padding:2px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .pd-g-options :global(button[aria-pressed=true]){border:2px solid #000}
+  .pd-g-options :global(svg){display:block;width:100%;height:100%}
+  .pd-g-options :global(.none){font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;color:#000}
+  .pd-g-error{margin:12px 0 0;color:#c0392b;font-size:14px}
+  .pd-g-hint{margin-top:12px}
+  .pd-done-card{display:block;margin:0 0 18px;color:#000;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
   .pd-tabs{position:sticky;top:76px;z-index:20;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:10px var(--pad);background:#fff;border-block:1px solid var(--line)}
   /* pegado bajo la nav transparente: pinta blanco hacia arriba para que no se vea nada detrás */
@@ -415,6 +478,7 @@ const cardHref = localePath("es", "/lealtad/");
   import { track } from "../scripts/analytics";
   import { HOME, airport, km, type Airport } from "../lib/aeropuertos";
   import type { Flight } from "../scripts/vuelos-mapa";
+  import type { PeepState, PeepPart } from "../scripts/peeps";
 
   type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
   type Card = { name: string; code: string; avatar: Avatar | null; savedAvatar?: Avatar | null };
@@ -436,16 +500,41 @@ const cardHref = localePath("es", "/lealtad/");
       const m = document.cookie.match(/(?:^|;\s*)lt_card=([^;]+)/);
       try { return m ? decodeURIComponent(m[1]) : null; } catch { return null; }
     };
+    // --- Invitado (2026-12-26): sin tarjeta, pide con nombre y avatar guardados en este celular.
+    // lattitude-guest = { token, name }; el avatar va en lattitude-peep, la misma clave que usa /lealtad/,
+    // así al sacar la tarjeta ya salen su nombre y su avatar. Sus vuelos pasan a la tarjeta (/api/pedidos/vincular).
+    const GUEST_KEY = "lattitude-guest", PEEP_KEY = "lattitude-peep";
+    type Guest = { token: string; name: string };
+    const readGuest = (): Guest | null => {
+      try { const g = JSON.parse(localStorage.getItem(GUEST_KEY) ?? "null"); return g && /^[a-f0-9]{32}$/.test(g.token) && g.name ? g : null; } catch { return null; }
+    };
+    const readPeep = (): PeepState | null => {
+      try { const v = JSON.parse(localStorage.getItem(PEEP_KEY) ?? "null"); return v && v.head && v.face ? v : null; } catch { return null; }
+    };
+    let mode: "card" | "guest" | null = null; // con qué se pide
     const member = $("[data-pd-member]");
     let cardOk = false;
     let who = { name: "", full: "" }; // para el ticket del drawer
 
     let memberName = "", avatarSvg: string | undefined; // para la imagen de compartir
-    function showMember(state: "ok" | "none" | "no_avatar" | "offline", card?: Card, svg?: string) {
+    function showMember(state: "ok" | "none" | "no_avatar" | "offline" | "guest", card?: Card, svg?: string) {
       member.dataset.state = state;
       const label = $("[data-pd-member-label]"), name = $("[data-pd-member-name]"), note = $("[data-pd-member-note]"), cta = $<HTMLAnchorElement>("[data-pd-member-cta]");
       note.hidden = true; cta.hidden = true;
-      if (state === "ok" && card) {
+      $("[data-pd-none-ctas]").hidden = state !== "none";
+      $("[data-pd-guest-bar]").hidden = state !== "guest";
+      mode = state === "ok" || state === "offline" ? "card" : state === "guest" ? "guest" : null;
+      if (state === "guest" && card) {
+        label.textContent = "Pedir / Invitado";
+        name.textContent = `Hola, ${card.name.split(" ")[0]}.`;
+        note.textContent = "Eliges aquí, pagas en barra.";
+        note.hidden = false;
+        if (svg) $("[data-pd-avatar]").innerHTML = svg;
+        memberName = card.name; avatarSvg = svg;
+        who = { name: card.name.split(" ")[0], full: card.name.trim() };
+        cardOk = true;
+        loadHistory();
+      } else if (state === "ok" && card) {
         label.textContent = `Pedir / Tarjeta ${card.code}`;
         name.textContent = `Hola, ${card.name.split(" ")[0]}.`;
         note.textContent = "Eliges aquí, pagas en barra.";
@@ -472,11 +561,29 @@ const cardHref = localePath("es", "/lealtad/");
       } else {
         label.textContent = "Pedir / En barra";
         name.textContent = "Pide desde tu mesa.";
-        note.textContent = "Eliges aquí, pagas en barra. Para pedir necesitas tu tarjeta de lealtad.";
+        note.textContent = "Eliges aquí, pagas en barra. Pide como invitado con tu nombre y un avatar, o con tu tarjeta de lealtad.";
         note.hidden = false;
-        cta.hidden = false;
+        cardOk = false;
       }
       refresh();
+    }
+
+    /** Sin tarjeta: el invitado guardado en este celular, o la opción de crearlo. */
+    async function showGuestOrNone() {
+      const g = readGuest(), peep = readPeep();
+      if (!g || !peep) return showMember("none");
+      const P = await import("../scripts/peeps");
+      showMember("guest", { name: g.name, code: "", avatar: peep }, P.bustSvg(peep));
+    }
+
+    /** Ya tiene tarjeta y antes pidió como invitado: sus pedidos y vuelos pasan a la tarjeta (una vez). */
+    async function linkGuest(token: string) {
+      const g = readGuest();
+      if (!g) return;
+      const r = await fetch("/api/pedidos/vincular", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ card: token, guest: { token: g.token } }),
+      }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { ok?: boolean; linked?: number } | null;
+      if (r?.ok) { try { localStorage.removeItem(GUEST_KEY); } catch {} track("guest_linked", { orders: r.linked ?? 0 }); }
     }
 
     async function loadMember() {
@@ -485,7 +592,7 @@ const cardHref = localePath("es", "/lealtad/");
         try { localStorage.setItem("lattitude-card", "dev"); } catch {}
       }
       const token = cardToken();
-      if (!token) return showMember("none");
+      if (!token) return showGuestOrNone();
       const P = await import("../scripts/peeps");
       if (token === "dev" && location.hostname === "localhost") {
         const avatar = { head: "bun", face: "smile", facialHair: null, accessories: null };
@@ -493,12 +600,13 @@ const cardHref = localePath("es", "/lealtad/");
       }
       try {
         const res = await fetch(`${API}/tarjeta`, { headers: { Authorization: `Bearer ${token}` } });
-        if (res.status === 401 || res.status === 404) return showMember("none");
+        if (res.status === 401 || res.status === 404) return showGuestOrNone();
         const data = (await res.json()) as { ok?: boolean; card?: Card };
         const card = data.ok ? data.card : null;
         if (!card) return showMember("offline");
         const avatar = card.savedAvatar ?? card.avatar;
         if (!avatar) return showMember("no_avatar", card);
+        await linkGuest(token);
         showMember("ok", card, P.bustSvg(avatar));
       } catch {
         showMember("offline"); // el servidor revisa la tarjeta de todos modos al enviar
@@ -598,7 +706,85 @@ const cardHref = localePath("es", "/lealtad/");
     }
     $("[data-pd-view]").addEventListener("click", openSheet);
     $$("[data-pd-close]").forEach((b) => b.addEventListener("click", closeSheet));
-    addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (!$("[data-pd-fsheet]").hidden) closeFlights(); else closeSheet(); });
+    addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!$("[data-pd-gsheet]").hidden) closeGuest();
+      else if (!$("[data-pd-fsheet]").hidden) closeFlights();
+      else closeSheet();
+    });
+
+    // --- Drawer "Pedir como invitado"
+    const gsheet = $("[data-pd-gsheet]");
+    let gState: PeepState | null = null, gPart: PeepPart = "head", gFocus: HTMLElement | null = null;
+    const GUEST_NAME = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,39}$/u;
+    async function paintGuest() {
+      const P = await import("../scripts/peeps");
+      if (!gState) return;
+      $("[data-pd-gpreview]").innerHTML = P.bustSvg(gState);
+      const box = $("[data-pd-goptions]");
+      box.innerHTML = "";
+      for (const value of P.OPTIONS[gPart]) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(gState[gPart] === value));
+        b.setAttribute("aria-label", value ?? "Ninguno");
+        b.innerHTML = value === null ? '<span class="none">Nada</span>' : P.headThumb({ ...gState, [gPart]: value });
+        b.addEventListener("click", () => { gState = { ...gState!, [gPart]: value }; paintGuest(); });
+        box.append(b);
+      }
+    }
+    async function openGuest(source: string) {
+      const P = await import("../scripts/peeps");
+      gState = readPeep() ?? P.sampleState(Math.random().toString(36).slice(2));
+      $<HTMLInputElement>("[data-pd-gname]").value = readGuest()?.name ?? "";
+      $("[data-pd-gerror]").hidden = true;
+      await paintGuest();
+      if (!sheet.hidden) closeSheet();
+      gFocus = document.activeElement as HTMLElement;
+      gsheet.hidden = false;
+      lockScroll();
+      $<HTMLInputElement>("[data-pd-gname]").focus({ preventScroll: true });
+      track("guest_opened", { source });
+    }
+    function closeGuest() {
+      if (gsheet.hidden) return;
+      gsheet.hidden = true;
+      unlockScroll();
+      gFocus?.focus({ preventScroll: true });
+    }
+    $("[data-pd-gname]").addEventListener("input", () => ($("[data-pd-gerror]").hidden = true));
+    $("[data-pd-guest-open]").addEventListener("click", () => openGuest("hero"));
+    $("[data-pd-guest-edit]").addEventListener("click", () => openGuest("edit"));
+    $$("[data-pd-gclose]").forEach((b) => b.addEventListener("click", closeGuest));
+    $$<HTMLButtonElement>("[data-pd-gpart]").forEach((t) => t.addEventListener("click", () => {
+      gPart = t.dataset.pdGpart as PeepPart;
+      $$("[data-pd-gpart]").forEach((x) => x.setAttribute("aria-selected", String(x === t)));
+      paintGuest();
+      $("[data-pd-goptions]").scrollLeft = 0;
+    }));
+    $("[data-pd-grandom]").addEventListener("click", async () => {
+      const P = await import("../scripts/peeps");
+      gState = P.stateFromSeed(Math.random().toString(36).slice(2));
+      paintGuest();
+    });
+    $<HTMLFormElement>("[data-pd-gform]").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $<HTMLInputElement>("[data-pd-gname]").value.replace(/\s+/g, " ").trim();
+      const err = $("[data-pd-gerror]");
+      if (!GUEST_NAME.test(name)) {
+        err.textContent = name ? "Usa solo letras en tu nombre." : "Escribe tu nombre: así te llamamos en barra.";
+        err.hidden = false;
+        return;
+      }
+      const token = readGuest()?.token ?? [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+      try {
+        localStorage.setItem(GUEST_KEY, JSON.stringify({ token, name }));
+        localStorage.setItem(PEEP_KEY, JSON.stringify(gState));
+      } catch {}
+      closeGuest();
+      track("guest_saved", {});
+      await showGuestOrNone();
+    });
     $("[data-pd-s-items]").addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>("button[data-s]");
       if (!b) return;
@@ -674,6 +860,8 @@ const cardHref = localePath("es", "/lealtad/");
     const ERRORS: Record<string, string> = {
       card: "No encontramos tu tarjeta. Ábrela en /lealtad/ en este celular y regresa.",
       no_avatar: "Tu tarjeta no tiene avatar todavía. Elígelo en tu tarjeta y regresa.",
+      guest: "Revisa tu nombre y tu avatar e intenta otra vez.",
+      busy_guests: "Hay muchos pedidos de invitados en este momento. Pide directo en barra o saca tu tarjeta.",
       pending: "Ya tienes pedidos esperando en barra. Espera a que salgan.",
       rate: "Demasiados pedidos seguidos. Espera unos minutos o pide en barra.",
       invalid: "Revisa tu pedido e intenta otra vez.",
@@ -688,7 +876,10 @@ const cardHref = localePath("es", "/lealtad/");
         const res = await fetch("/api/pedidos", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ card: cardToken(), order: orderToken, items: list.map(({ id, n }) => ({ id, n })), notes: $<HTMLTextAreaElement>("[data-pd-notes]").value }),
+          body: JSON.stringify({
+            ...(mode === "guest" ? { guest: { ...readGuest(), avatar: readPeep() } } : { card: cardToken() }),
+            order: orderToken, items: list.map(({ id, n }) => ({ id, n })), notes: $<HTMLTextAreaElement>("[data-pd-notes]").value,
+          }),
         });
         const data = (await res.json().catch(() => ({}))) as { ok?: boolean; number?: number; name?: string; error?: string; flight?: { from: Airport; to: Airport } | null };
         if (!res.ok || !data.ok) {
@@ -721,6 +912,7 @@ const cardHref = localePath("es", "/lealtad/");
         $("[data-pd-done-items]").append(li);
       }
       $("[data-pd-done]").hidden = false;
+      $("[data-pd-done-card]").hidden = mode !== "guest";
       reveal(number, name, flight);
       qty.clear(); $<HTMLTextAreaElement>("[data-pd-notes]").value = ""; orderToken = newOrderToken(); refresh();
       let tries = 0;
@@ -918,7 +1110,8 @@ const cardHref = localePath("es", "/lealtad/");
     async function loadHistory() {
       const box = $("[data-pd-history]"), list = $("[data-pd-history-list]");
       const r = await fetch("/api/pedidos/historial", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ card: cardToken() }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(mode === "guest" ? { guest: { token: readGuest()?.token } } : { card: cardToken() }),
       }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { orders?: Past[]; flights?: Flight[] } | null;
       showFlights(r?.flights ?? []);
       const orders = r?.orders ?? [];

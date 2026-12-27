@@ -2,19 +2,20 @@
 //
 // POST { card, order, items: [{ id, n }], notes }   crea el pedido (o devuelve el mismo si `order` ya existe)
 //   card  = token de la tarjeta de lealtad (si falta, se lee la cookie lt_card que pone /api/card-session)
+//   guest = { token, name, avatar }   sin tarjeta: pide como invitado (ver guestFromBody en src/lib/pedidos.ts)
 //   order = token aleatorio del pedido en el navegador (32 hex): reenviar no duplica
 //   200 { ok, number, name, flight: { from, to } }   (from/to = aeropuerto, ver src/lib/aeropuertos.ts)
-//   401 { error: "card" }        sin tarjeta válida
+//   401 { error: "card" | "guest" }   sin tarjeta válida (o invitado con nombre/avatar inválido)
 //   409 { error: "no_avatar" }   la tarjeta no tiene avatar guardado
 //   400 { error: "invalid", field }
-//   429 { error: "pending" | "rate" }   (límites por tarjeta)
+//   429 { error: "pending" | "rate" }   (límites por tarjeta)   · "busy_guests" (límite de todos los invitados)
 //
 // GET ?order=<token>  →  { status, number }  para que la página muestre "en barra" / "impreso"
 import { json, sameOrigin } from "../../../src/lib/longitude-server";
 import { nowMerida } from "../../../src/lib/longitude-rules";
 import {
-  MAX_ITEMS, MAX_PENDING_PER_CARD, PER_CARD_PER_HOUR,
-  cardFromRequest, findItem, validOrderToken, verifyCard, type OrderItem, type PedidosCtx,
+  MAX_ITEMS, MAX_PENDING_PER_CARD, PER_CARD_PER_HOUR, GUEST_PENDING_MAX, GUEST_PER_10MIN,
+  cardFromRequest, findItem, guestFromBody, validOrderToken, verifyCard, type Member, type OrderItem, type PedidosCtx,
 } from "../../../src/lib/pedidos";
 import { HOME, airport, pickDestination } from "../../../src/lib/aeropuertos";
 
@@ -38,9 +39,13 @@ export async function onRequestPost({ request, env }: PedidosCtx) {
   const existing = await env.DB.prepare(`SELECT number, name, origin, dest FROM orders WHERE token = ?1`).bind(order).first<Saved>();
   if (existing) return json(200, reply(existing));
 
-  const member = await verifyCard(env, cardFromRequest(request, b));
-  if (member === "no_avatar") return json(409, { error: "no_avatar" });
-  if (!member) return json(401, { error: "card" });
+  const cardToken = cardFromRequest(request, b);
+  const card = cardToken ? await verifyCard(env, cardToken) : null;
+  if (card === "no_avatar" && !b.guest) return json(409, { error: "no_avatar" });
+  let member: Member | null = card && card !== "no_avatar" ? card : null;
+  const guest = !member;
+  if (guest) member = await guestFromBody(b);   // sin tarjeta válida: como invitado
+  if (!member) return json(401, { error: b.guest ? "guest" : "card" });
 
   // Precios y nombres del menú del servidor; del navegador solo se acepta id y cantidad.
   const counts = new Map<string, number>();
@@ -54,12 +59,21 @@ export async function onRequestPost({ request, env }: PedidosCtx) {
   if (pieces < 1 || pieces > MAX_ITEMS) return json(400, { error: "invalid", field: "items" });
   const notes = text(b.notes, 140);
 
+  // Invitados: además del límite por persona, uno para todos juntos (no hay tarjeta que los frene).
+  if (guest) {
+    const g = await env.DB.prepare(
+      `SELECT SUM(status = 'pending') AS pending, SUM(created_at > datetime('now', '-10 minutes')) AS recent
+       FROM orders WHERE member_code LIKE 'G-%' AND created_at > datetime('now', '-1 hour')`,
+    ).first<{ pending: number | null; recent: number | null }>();
+    if ((g?.pending ?? 0) >= GUEST_PENDING_MAX || (g?.recent ?? 0) >= GUEST_PER_10MIN) return json(429, { error: "busy_guests" });
+  }
+
   // Límites contra abuso (gastar papel o saturar la barra).
-  const card = await env.DB.prepare(
+  const limits = await env.DB.prepare(
     `SELECT SUM(status = 'pending') AS pending, SUM(created_at > datetime('now', '-1 hour')) AS hour FROM orders WHERE member_code = ?1`,
   ).bind(member.code).first<{ pending: number | null; hour: number | null }>();
-  if ((card?.pending ?? 0) >= MAX_PENDING_PER_CARD) return json(429, { error: "pending" });
-  if ((card?.hour ?? 0) >= PER_CARD_PER_HOUR) return json(429, { error: "rate" });
+  if ((limits?.pending ?? 0) >= MAX_PENDING_PER_CARD) return json(429, { error: "pending" });
+  if ((limits?.hour ?? 0) >= PER_CARD_PER_HOUR) return json(429, { error: "rate" });
 
   // El vuelo: el mismo día se repite el vuelo del día; un día nuevo sale de donde aterrizó el último
   // (o de Mérida, el primero) hacia un aeropuerto que todavía no visita.

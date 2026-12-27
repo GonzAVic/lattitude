@@ -5,7 +5,7 @@
 // flights: [{ day, from, to }] — un vuelo por día de pedidos, del primero al último, para el mapa "Tus vuelos".
 import { json, sameOrigin } from "../../../src/lib/longitude-server";
 import { TZ } from "../../../src/lib/longitude-rules";
-import { HISTORY, cardFromRequest, findItem, verifyCard, type OrderItem, type PedidosCtx } from "../../../src/lib/pedidos";
+import { HISTORY, cardFromRequest, findItem, guestCode, validGuestToken, verifyCard, type OrderItem, type PedidosCtx } from "../../../src/lib/pedidos";
 import { airport } from "../../../src/lib/aeropuertos";
 
 const merida = (utc: string) =>
@@ -14,8 +14,12 @@ const merida = (utc: string) =>
 export async function onRequestPost({ request, env }: PedidosCtx) {
   if (!sameOrigin(request)) return json(403, { error: "forbidden" });
   const b = await request.json().catch(() => null);
-  const member = await verifyCard(env, cardFromRequest(request, b));
-  if (!member || member === "no_avatar") return json(401, { error: "card" });
+  // Con tarjeta; o invitado ({ guest: { token } }): su historial va por el código que sale de su token.
+  const token = cardFromRequest(request, b);
+  const card = token ? await verifyCard(env, token) : null;
+  const gt = (b as { guest?: { token?: unknown } } | null)?.guest?.token;
+  const member = card && card !== "no_avatar" ? card : validGuestToken(gt) ? { code: await guestCode(gt) } : null;
+  if (!member) return json(401, { error: "card" });
 
   const { results } = await env.DB.prepare(
     `SELECT number, day, status, items, created_at FROM orders WHERE member_code = ?1 ORDER BY id DESC LIMIT ?2`,

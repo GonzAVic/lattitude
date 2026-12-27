@@ -3,6 +3,7 @@
 // así un precio cambia en un solo lugar (src/i18n/content.ts).
 import { menuSections } from "../i18n/content";
 import { sameSecret, type D1Database } from "./longitude-server";
+import { OPTIONS } from "../scripts/peeps";
 
 export type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
 export type OrderItem = { id: string; name: string; n: number; price: number };
@@ -63,6 +64,32 @@ export async function verifyCard(env: PedidosEnv, token: string): Promise<Member
   const avatar = cleanAvatar(card.savedAvatar) ?? cleanAvatar(card.avatar);
   if (!avatar) return "no_avatar";
   return { code: String(card.code).slice(0, 40), name: String(card.name).trim().slice(0, 40), avatar };
+}
+
+// --- Invitados (2026-12-26): piden sin tarjeta, solo con nombre y avatar. El navegador guarda un token
+// aleatorio (localStorage "lattitude-guest"); su código de cliente es "G-" + 10 hex del SHA-256 del token,
+// así cada invitado tiene su historial y sus vuelos. Al sacar la tarjeta, /api/pedidos/vincular los pasa a ella.
+export const GUEST_PENDING_MAX = 3;  // pedidos de invitados sin imprimir, todos juntos (no llenar la barra)
+export const GUEST_PER_10MIN = 12;   // pedidos de invitados en 10 minutos, todos juntos
+const GUEST_NAME = /^[\p{L}\p{M}][\p{L}\p{M} .'-]{0,39}$/u;
+export const validGuestToken = (v: unknown): v is string => typeof v === "string" && /^[a-f0-9]{32}$/.test(v);
+
+export async function guestCode(token: string) {
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)));
+  return "G-" + [...h.slice(0, 5)].map((b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+}
+
+/** El invitado del cuerpo { guest: { token, name, avatar } }, o null si algo no es válido. */
+export async function guestFromBody(body: unknown): Promise<Member | null> {
+  const g = (body as { guest?: { token?: unknown; name?: unknown; avatar?: unknown } } | null)?.guest;
+  if (!g || !validGuestToken(g.token)) return null;
+  const name = typeof g.name === "string" ? g.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+  if (!GUEST_NAME.test(name)) return null;
+  const avatar = cleanAvatar(g.avatar);
+  if (!avatar || !OPTIONS.head.includes(avatar.head) || !OPTIONS.face.includes(avatar.face)) return null;
+  if (avatar.facialHair && !OPTIONS.facialHair.includes(avatar.facialHair)) return null;
+  if (avatar.accessories && !OPTIONS.accessories.includes(avatar.accessories)) return null;
+  return { code: await guestCode(g.token), name, avatar };
 }
 
 /** La Pi se identifica con Authorization: Bearer <PRINTER_TOKEN>. */
