@@ -8,6 +8,8 @@
 // - Leche: deslactosada por defecto; entera sin costo; avena, coco o almendra +$15. Solo en bebidas con leche.
 // - Extras: shot extra en las que llevan café; vainilla sin azúcar en las que llevan café o leche;
 //   proteína solo en bebidas FRÍAS con leche. Sin tamaños.
+// - Sin opciones (se agregan directo): espresso, agua, coca cola, refreshers y alimentos.
+// - Flat white solo caliente; capuccino frío o caliente.
 
 export type Temp = "caliente" | "frio";
 export type Sel = { temp?: Temp; milk?: string; extras: string[] };
@@ -31,7 +33,6 @@ const DEFAULT_MILK = "deslactosada";
 type Rule = { temp: Temp | "ambas" | null; milk: boolean; coffee: boolean };
 const r = (temp: Rule["temp"], milk: boolean, coffee: boolean): Rule => ({ temp, milk, coffee });
 const RULES: Record<string, Rule> = {
-  "con-cafe--espresso": r("caliente", false, true),
   "con-cafe--americano": r("ambas", false, true),
   "con-cafe--capuccino": r("ambas", true, true),
   "con-cafe--flat-white": r("caliente", true, true),
