@@ -3,210 +3,902 @@
   "stamps": [
     {
       "file": "00.png",
+      "country": "Francia",
       "shape": "rect",
       "fmt": "DD-MM-YYYY",
       "lang": null,
-      "sample": "18-12-2026",
+      "word": "→ ENTRÉE",
+      "local": "FRANCE",
       "date": {
-        "cx": 204,
+        "cx": 210,
         "cy": 119.1,
         "size": 51,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
       }
     },
     {
       "file": "01.png",
+      "country": "Japón",
       "shape": "rect",
       "fmt": "YYYY.MM.DD",
       "lang": null,
-      "sample": "2026.12.18",
+      "word": "入国",
+      "local": "日本",
       "date": {
-        "cx": 208.1,
+        "cx": 210,
         "cy": 119.1,
         "size": 51,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
       }
     },
     {
       "file": "02.png",
+      "country": "Italia",
       "shape": "oval",
       "fmt": "DD.MM.YY",
       "lang": null,
-      "sample": "18.12.26",
+      "word": "INGRESSO",
+      "local": "ITALIA",
       "date": {
         "cx": 216,
-        "cy": 156.4,
+        "cy": 151.4,
         "size": 48,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
       }
     },
     {
       "file": "03.png",
+      "country": "Países Bajos",
       "shape": "round",
       "fmt": "DD MON YYYY",
       "lang": "nl",
-      "sample": "18 DEC 2026",
+      "word": "AANKOMST",
+      "local": "NEDERLAND",
       "date": {
         "cx": 186,
         "cy": 172.4,
         "size": 45,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
       }
     },
     {
       "file": "04.png",
+      "country": "Alemania",
       "shape": "rect",
       "fmt": "DD.MM.YYYY",
       "lang": null,
-      "sample": "18.12.2026",
+      "word": "EINREISE",
+      "local": "DEUTSCHLAND",
       "date": {
-        "cx": 204,
+        "cx": 210,
         "cy": 119.1,
         "size": 51,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 192.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
       }
     },
     {
       "file": "05.png",
+      "country": "Portugal",
       "shape": "round",
       "fmt": "DD MON YY",
       "lang": "pt",
-      "sample": "18 DEZ 26",
+      "word": "ENTRADA",
+      "local": "PORTUGAL",
       "date": {
         "cx": 186,
         "cy": 172.4,
         "size": 45,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
       }
     },
     {
       "file": "06.png",
+      "country": "Corea del Sur",
       "shape": "round",
       "fmt": "YYYY.MM.DD",
       "lang": null,
-      "sample": "2026.12.18",
+      "word": "입국",
+      "local": "대한민국",
       "date": {
         "cx": 186,
         "cy": 172.4,
         "size": 45,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
       }
     },
     {
       "file": "07.png",
+      "country": "Grecia",
       "shape": "oval",
       "fmt": "DD.MM.YY",
       "lang": null,
-      "sample": "18.12.26",
+      "word": "ΑΦΙΞΗ",
+      "local": "ΕΛΛΑΔΑ",
       "date": {
         "cx": 216,
-        "cy": 156.4,
+        "cy": 151.4,
         "size": 48,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
       }
     },
     {
       "file": "08.png",
+      "country": "Turquía",
       "shape": "rect",
       "fmt": "DD.MM.YYYY",
       "lang": null,
-      "sample": "18.12.2026",
+      "word": "GİRİŞ",
+      "local": "TÜRKİYE",
       "date": {
-        "cx": 204,
+        "cx": 210,
         "cy": 119.1,
         "size": 51,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
       }
     },
     {
       "file": "09.png",
+      "country": "Egipto",
       "shape": "round",
       "fmt": "DD.MM.YYYY",
       "lang": null,
-      "sample": "18.12.2026",
+      "word": "وصول",
+      "local": "مصر",
       "date": {
         "cx": 186,
         "cy": 172.4,
         "size": 45,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
       }
     },
     {
       "file": "10.png",
+      "country": "Islandia",
       "shape": "oval",
       "fmt": "DD.MM.YY",
       "lang": null,
-      "sample": "18.12.26",
+      "word": "KOMA",
+      "local": "ÍSLAND",
       "date": {
         "cx": 216,
-        "cy": 156.4,
+        "cy": 151.4,
         "size": 48,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
       }
     },
     {
       "file": "11.png",
+      "country": "Brasil",
       "shape": "rect",
       "fmt": "DD MON YYYY",
       "lang": "pt",
-      "sample": "18 DEZ 2026",
+      "word": "CHEGADA",
+      "local": "BRASIL",
       "date": {
-        "cx": 216,
-        "cy": 148.5,
+        "cx": 210,
+        "cy": 119.1,
         "size": 51,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
       }
     },
     {
       "file": "12.png",
+      "country": "Argentina",
       "shape": "oval",
       "fmt": "DD MON YY",
       "lang": "es",
-      "sample": "18 DIC 26",
+      "word": "INGRESO",
+      "local": "ARGENTINA",
       "date": {
         "cx": 216,
-        "cy": 139.2,
+        "cy": 151.4,
         "size": 48,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
       }
     },
     {
       "file": "13.png",
+      "country": "Estados Unidos",
       "shape": "rect",
       "fmt": "MON DD YYYY",
       "lang": "en",
-      "sample": "DEC 18 2026",
+      "word": "ADMITTED",
+      "local": "USA",
       "date": {
-        "cx": 216,
-        "cy": 148.5,
+        "cx": 210,
+        "cy": 119.1,
         "size": 51,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 192.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
       }
     },
     {
       "file": "14.png",
+      "country": "Austria",
       "shape": "round",
       "fmt": "DD.MM.YYYY",
       "lang": null,
-      "sample": "18.12.2026",
+      "word": "ANKUNFT",
+      "local": "ÖSTERREICH",
       "date": {
         "cx": 186,
         "cy": 172.4,
         "size": 45,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
       }
     },
     {
       "file": "15.png",
+      "country": "España",
       "shape": "oval",
       "fmt": "DD MON YYYY",
       "lang": "es",
-      "sample": "18 DIC 2026",
+      "word": "LLEGADA",
+      "local": "ESPAÑA",
       "date": {
         "cx": 216,
-        "cy": 156.4,
+        "cy": 151.4,
         "size": 48,
-        "weight": 800
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
+      }
+    },
+    {
+      "file": "16.png",
+      "country": "México",
+      "shape": "rrect",
+      "fmt": "DD MON YYYY",
+      "lang": "es",
+      "word": "BIENVENIDO",
+      "local": "MÉXICO",
+      "date": {
+        "cx": 210,
+        "cy": 115.7,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 170,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "17.png",
+      "country": "Canadá",
+      "shape": "round",
+      "fmt": "YYYY-MM-DD",
+      "lang": null,
+      "word": "ADMIS",
+      "local": "CANADA",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
+      }
+    },
+    {
+      "file": "18.png",
+      "country": "Colombia",
+      "shape": "rect",
+      "fmt": "DD/MM/YYYY",
+      "lang": null,
+      "word": "→ ENTRADA",
+      "local": "COLOMBIA",
+      "date": {
+        "cx": 210,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "19.png",
+      "country": "Perú",
+      "shape": "rrect",
+      "fmt": "DD MON YYYY",
+      "lang": "es",
+      "word": "INGRESO",
+      "local": "PERÚ",
+      "date": {
+        "cx": 210,
+        "cy": 115.7,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 170,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "20.png",
+      "country": "Chile",
+      "shape": "round",
+      "fmt": "DD.MM.YYYY",
+      "lang": null,
+      "word": "ENTRADA",
+      "local": "CHILE",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
+      }
+    },
+    {
+      "file": "21.png",
+      "country": "Ecuador",
+      "shape": "oval",
+      "fmt": "DD-MM-YYYY",
+      "lang": null,
+      "word": "ENTRADA",
+      "local": "ECUADOR",
+      "date": {
+        "cx": 216,
+        "cy": 151.4,
+        "size": 48,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
+      }
+    },
+    {
+      "file": "22.png",
+      "country": "Cuba",
+      "shape": "rect",
+      "fmt": "DD/MM/YY",
+      "lang": null,
+      "word": "ENTRADA",
+      "local": "CUBA",
+      "date": {
+        "cx": 210,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "23.png",
+      "country": "Costa Rica",
+      "shape": "round",
+      "fmt": "DD/MM/YYYY",
+      "lang": null,
+      "word": "INGRESO",
+      "local": "COSTA RICA",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
+      }
+    },
+    {
+      "file": "24.png",
+      "country": "Reino Unido",
+      "shape": "rrect",
+      "fmt": "DD MON YYYY",
+      "lang": "en",
+      "word": "LANDED",
+      "local": "UNITED KINGDOM",
+      "date": {
+        "cx": 210,
+        "cy": 115.7,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 189,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "25.png",
+      "country": "Irlanda",
+      "shape": "oval",
+      "fmt": "DD MON YY",
+      "lang": "en",
+      "word": "TEACHT",
+      "local": "ÉIRE",
+      "date": {
+        "cx": 216,
+        "cy": 151.4,
+        "size": 48,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
+      }
+    },
+    {
+      "file": "26.png",
+      "country": "Marruecos",
+      "shape": "round",
+      "fmt": "DD.MM.YYYY",
+      "lang": null,
+      "word": "دخول",
+      "local": "MAROC",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
+      }
+    },
+    {
+      "file": "27.png",
+      "country": "Sudáfrica",
+      "shape": "rect",
+      "fmt": "YYYY-MM-DD",
+      "lang": null,
+      "word": "ARRIVAL",
+      "local": "SOUTH AFRICA",
+      "date": {
+        "cx": 210,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 192.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "28.png",
+      "country": "Kenia",
+      "shape": "oval",
+      "fmt": "DD MON YYYY",
+      "lang": "en",
+      "word": "KUWASILI",
+      "local": "KENYA",
+      "date": {
+        "cx": 216,
+        "cy": 151.4,
+        "size": 48,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
+      }
+    },
+    {
+      "file": "29.png",
+      "country": "India",
+      "shape": "rect",
+      "fmt": "DD MON YYYY",
+      "lang": "en",
+      "word": "आगमन",
+      "local": "INDIA",
+      "date": {
+        "cx": 210,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "30.png",
+      "country": "China",
+      "shape": "rrect",
+      "fmt": "YYYY.MM.DD",
+      "lang": null,
+      "word": "入境",
+      "local": "中国",
+      "date": {
+        "cx": 210,
+        "cy": 115.7,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 170,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "31.png",
+      "country": "Tailandia",
+      "shape": "round",
+      "fmt": "DD MON YYYY",
+      "lang": "en",
+      "word": "ขาเข้า",
+      "local": "THAILAND",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
+      }
+    },
+    {
+      "file": "32.png",
+      "country": "Vietnam",
+      "shape": "rect",
+      "fmt": "DD/MM/YYYY",
+      "lang": null,
+      "word": "NHẬP CẢNH",
+      "local": "VIỆT NAM",
+      "date": {
+        "cx": 210,
+        "cy": 119.1,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 173.4,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
+      }
+    },
+    {
+      "file": "33.png",
+      "country": "Indonesia",
+      "shape": "oval",
+      "fmt": "DD MON YYYY",
+      "lang": "en",
+      "word": "KEDATANGAN",
+      "local": "INDONESIA",
+      "date": {
+        "cx": 216,
+        "cy": 151.4,
+        "size": 48,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 390
+      },
+      "city": {
+        "cx": 216,
+        "cy": 199.3,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 390
+      }
+    },
+    {
+      "file": "34.png",
+      "country": "Australia",
+      "shape": "round",
+      "fmt": "DD MON YYYY",
+      "lang": "en",
+      "word": "ARRIVED",
+      "local": "AUSTRALIA",
+      "date": {
+        "cx": 186,
+        "cy": 172.4,
+        "size": 45,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 264
+      },
+      "city": {
+        "cx": 186,
+        "cy": 218.5,
+        "size": 30,
+        "weight": 700,
+        "ls": 0,
+        "maxw": 264
+      }
+    },
+    {
+      "file": "35.png",
+      "country": "Nueva Zelanda",
+      "shape": "rrect",
+      "fmt": "DD MON YY",
+      "lang": "en",
+      "word": "HAERE MAI",
+      "local": "NEW ZEALAND",
+      "date": {
+        "cx": 210,
+        "cy": 115.7,
+        "size": 51,
+        "weight": 800,
+        "ls": 0,
+        "maxw": 342
+      },
+      "city": {
+        "cx": 210,
+        "cy": 189,
+        "size": 33,
+        "weight": 700,
+        "ls": 2.64,
+        "maxw": 342
       }
     }
   ]

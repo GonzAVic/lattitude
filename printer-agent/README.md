@@ -16,8 +16,11 @@ celular ──POST /api/pedidos──▶ Cloudflare (D1: orders) ◀──GET /a
 - `ticket.py` — dibuja el ticket "Boarding pass R5b" (384 px = 48 mm a 203 dpi, 1 bit), en inglés, igual a
   `design-assets/ticket-58mm/r5b/ticket.html` más CARRY-ON (productos y nota) para el barista.
 - `fonts/` — Antonio, Archivo y JetBrains Mono (SIL OFL, ver `fonts/OFL-*.txt`).
-- `stamps/` — los 16 sellos de pasaporte sin fecha (`stamps.json` dice dónde va). Si cambian en el HTML, regenerarlos:
-  `PLAYWRIGHT=<ruta a playwright> node design-assets/ticket-58mm/r5b/stamps.mjs`.
+- `stamps/` — los sellos de entrada, **uno por país** (36), sin fecha ni ciudad: `stamps.json` dice dónde van y el
+  agente escribe la fecha y "CIUDAD · CÓDIGO" del destino. Un país sin sello usa el genérico (`entry_stamp`, con
+  su código y ciudad). Para agregar un país: una línea en `STAMPS` de `design-assets/ticket-58mm/r5b/ticket.html`
+  (`country` igual que en `src/lib/aeropuertos.ts`) y regenerar:
+  `PLAYWRIGHT=<ruta a playwright> [CHROMIUM_PATH=<chrome>] node design-assets/ticket-58mm/r5b/stamps.mjs`.
 - `lattitude-impresora.service` — systemd, arranca solo al encender.
 - `.env.example` — configuración (copiar a `.env`).
 

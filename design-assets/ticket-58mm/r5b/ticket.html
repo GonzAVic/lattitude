@@ -31,9 +31,9 @@
   .arrived h1 { flex: 1; min-width: 0; margin: 0; font-family: Archivo, sans-serif; font-weight: 900; font-size: 30px; line-height: 1.02; letter-spacing: -0.01em; }
   .stamp-btn { flex-shrink: 0; width: 144px; height: 128px; padding: 0; border: 0; background: transparent; color: #000; cursor: pointer; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; }
 
-  /* Las 3 formas de sello */
-  .s-rect { border: 3px solid #000; padding: 3px; background: #fff; }
-  .s-rect > div { border: 1.5px solid #000; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; line-height: 1.15; }
+  /* Las 4 formas de sello (ancho fijo: la ciudad la escribe el agente y se ajusta al hueco) */
+  .s-rect { width: 140px; box-sizing: border-box; border: 3px solid #000; padding: 3px; background: #fff; }
+  .s-rect > div { border: 1.5px solid #000; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; line-height: 1.15; }
   .s-rect .w { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; }
   .s-rect .d { font-size: 17px; font-weight: 800; }
   .s-rect .c { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
@@ -44,10 +44,17 @@
   .s-round .d { font-size: 15px; font-weight: 800; }
   .s-round .c { font-size: 10px; font-weight: 700; }
   .s-round .k { font-size: 9px; letter-spacing: 0.06em; }
-  .s-oval { width: 138px; height: 96px; border-radius: 50%; border: 3px solid #000; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; line-height: 1.15; }
+  .s-oval { width: 140px; height: 104px; border-radius: 50%; border: 3px solid #000; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; line-height: 1.15; }
   .s-oval .w { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; }
   .s-oval .d { font-size: 16px; font-weight: 800; }
   .s-oval .c { font-size: 10px; font-weight: 700; }
+  .s-oval .k { font-size: 9px; letter-spacing: 0.06em; }
+  .s-rrect { width: 140px; box-sizing: border-box; border: 3px solid #000; border-radius: 16px; padding: 3px; background: #fff; }
+  .s-rrect > div { border: 1.5px dashed #000; border-radius: 11px; padding: 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; line-height: 1.15; }
+  .s-rrect .w { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; }
+  .s-rrect .d { font-size: 17px; font-weight: 800; }
+  .s-rrect .c { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+  .s-rrect .k { font-size: 10px; letter-spacing: 0.08em; }
 
   .mrz { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.5; border-top: 2px dashed #000; padding-top: 12px; word-break: break-all; }
   .foot { display: flex; justify-content: space-between; font-size: 12px; }
@@ -109,25 +116,62 @@
     mrz: ['M1ANA<P<<<MID<LTD<012<1218<<<<', 'NOTHING<BY<ACCIDENT<<<<<<<<<<<']
   };
 
-  // ── Sellos posibles: palabra de "entrada" en el idioma local, ciudad, país, fecha y forma ──
+  // ── Sellos de entrada, UNO POR PAÍS (2026-12-26). `country` = nombre del país en src/lib/aeropuertos.ts.
+  // La forma, la palabra de entrada (idioma local), el país (idioma local) y el formato de fecha son del país;
+  // la ciudad · código del aeropuerto (c) y la fecha (d) las escribe el agente de la Pi al imprimir.
+  // fmt: DD MM YY YYYY MON (MON = mes de 3 letras en `lang`). Formas: rect, round, oval, rrect.
   const STAMPS = [
-    { word: '→ ENTRÉE', city: 'PARIS', country: 'FRANCE', date: '18-12-2026', shape: 'rect' },
-    { word: '入国', city: 'TOKYO · NARITA', country: '日本', date: '2026.12.18', shape: 'rect' },
-    { word: 'INGRESSO', city: 'ROMA', country: 'ITALIA', date: '18.12.26', shape: 'oval' },
-    { word: 'AANKOMST', city: 'AMSTERDAM', country: 'NEDERLAND', date: '18 DEC 2026', shape: 'round' },
-    { word: 'EINREISE', city: 'BERLIN', country: 'DEUTSCHLAND', date: '18.12.2026', shape: 'rect' },
-    { word: 'ENTRADA', city: 'LISBOA', country: 'PORTUGAL', date: '18 DEZ 26', shape: 'round' },
-    { word: '입국', city: 'SEOUL · ICN', country: '대한민국', date: '2026.12.18', shape: 'round' },
-    { word: 'ΑΦΙΞΗ', city: 'ΑΘΗΝΑ', country: 'ΕΛΛΑΔΑ', date: '18.12.26', shape: 'oval' },
-    { word: 'GİRİŞ', city: 'İSTANBUL', country: 'TÜRKİYE', date: '18.12.2026', shape: 'rect' },
-    { word: 'وصول', city: 'CAIRO', country: 'مصر', date: '18.12.2026', shape: 'round' },
-    { word: 'KOMA', city: 'REYKJAVÍK', country: 'ÍSLAND', date: '18.12.26', shape: 'oval' },
-    { word: 'CHEGADA', city: 'SÃO PAULO', country: 'BRASIL', date: '18 DEZ 2026', shape: 'rect' },
-    { word: 'INGRESO', city: 'BUENOS AIRES', country: 'ARGENTINA', date: '18 DIC 26', shape: 'oval' },
-    { word: 'ADMITTED', city: 'NEW YORK · JFK', country: 'USA', date: 'DEC 18 2026', shape: 'rect' },
-    { word: 'ANKUNFT', city: 'WIEN', country: 'ÖSTERREICH', date: '18.12.2026', shape: 'round' },
-    { word: 'LLEGADA', city: 'MADRID', country: 'ESPAÑA', date: '18 DIC 2026', shape: 'oval' }
+    { country: 'Francia', word: '→ ENTRÉE', local: 'FRANCE', fmt: 'DD-MM-YYYY', shape: 'rect' },
+    { country: 'Japón', word: '入国', local: '日本', fmt: 'YYYY.MM.DD', shape: 'rect' },
+    { country: 'Italia', word: 'INGRESSO', local: 'ITALIA', fmt: 'DD.MM.YY', shape: 'oval' },
+    { country: 'Países Bajos', word: 'AANKOMST', local: 'NEDERLAND', fmt: 'DD MON YYYY', lang: 'nl', shape: 'round' },
+    { country: 'Alemania', word: 'EINREISE', local: 'DEUTSCHLAND', fmt: 'DD.MM.YYYY', shape: 'rect' },
+    { country: 'Portugal', word: 'ENTRADA', local: 'PORTUGAL', fmt: 'DD MON YY', lang: 'pt', shape: 'round' },
+    { country: 'Corea del Sur', word: '입국', local: '대한민국', fmt: 'YYYY.MM.DD', shape: 'round' },
+    { country: 'Grecia', word: 'ΑΦΙΞΗ', local: 'ΕΛΛΑΔΑ', fmt: 'DD.MM.YY', shape: 'oval' },
+    { country: 'Turquía', word: 'GİRİŞ', local: 'TÜRKİYE', fmt: 'DD.MM.YYYY', shape: 'rect' },
+    { country: 'Egipto', word: 'وصول', local: 'مصر', fmt: 'DD.MM.YYYY', shape: 'round' },
+    { country: 'Islandia', word: 'KOMA', local: 'ÍSLAND', fmt: 'DD.MM.YY', shape: 'oval' },
+    { country: 'Brasil', word: 'CHEGADA', local: 'BRASIL', fmt: 'DD MON YYYY', lang: 'pt', shape: 'rect' },
+    { country: 'Argentina', word: 'INGRESO', local: 'ARGENTINA', fmt: 'DD MON YY', lang: 'es', shape: 'oval' },
+    { country: 'Estados Unidos', word: 'ADMITTED', local: 'USA', fmt: 'MON DD YYYY', lang: 'en', shape: 'rect' },
+    { country: 'Austria', word: 'ANKUNFT', local: 'ÖSTERREICH', fmt: 'DD.MM.YYYY', shape: 'round' },
+    { country: 'España', word: 'LLEGADA', local: 'ESPAÑA', fmt: 'DD MON YYYY', lang: 'es', shape: 'oval' },
+    // 20 nuevos (2026-12-26)
+    { country: 'México', word: 'BIENVENIDO', local: 'MÉXICO', fmt: 'DD MON YYYY', lang: 'es', shape: 'rrect' },
+    { country: 'Canadá', word: 'ADMIS', local: 'CANADA', fmt: 'YYYY-MM-DD', shape: 'round' },
+    { country: 'Colombia', word: '→ ENTRADA', local: 'COLOMBIA', fmt: 'DD/MM/YYYY', shape: 'rect' },
+    { country: 'Perú', word: 'INGRESO', local: 'PERÚ', fmt: 'DD MON YYYY', lang: 'es', shape: 'rrect' },
+    { country: 'Chile', word: 'ENTRADA', local: 'CHILE', fmt: 'DD.MM.YYYY', shape: 'round' },
+    { country: 'Ecuador', word: 'ENTRADA', local: 'ECUADOR', fmt: 'DD-MM-YYYY', shape: 'oval' },
+    { country: 'Cuba', word: 'ENTRADA', local: 'CUBA', fmt: 'DD/MM/YY', shape: 'rect' },
+    { country: 'Costa Rica', word: 'INGRESO', local: 'COSTA RICA', fmt: 'DD/MM/YYYY', shape: 'round' },
+    { country: 'Reino Unido', word: 'LANDED', local: 'UNITED KINGDOM', fmt: 'DD MON YYYY', lang: 'en', shape: 'rrect' },
+    { country: 'Irlanda', word: 'TEACHT', local: 'ÉIRE', fmt: 'DD MON YY', lang: 'en', shape: 'oval' },
+    { country: 'Marruecos', word: 'دخول', local: 'MAROC', fmt: 'DD.MM.YYYY', shape: 'round' },
+    { country: 'Sudáfrica', word: 'ARRIVAL', local: 'SOUTH AFRICA', fmt: 'YYYY-MM-DD', shape: 'rect' },
+    { country: 'Kenia', word: 'KUWASILI', local: 'KENYA', fmt: 'DD MON YYYY', lang: 'en', shape: 'oval' },
+    { country: 'India', word: 'आगमन', local: 'INDIA', fmt: 'DD MON YYYY', lang: 'en', shape: 'rect' },
+    { country: 'China', word: '入境', local: '中国', fmt: 'YYYY.MM.DD', shape: 'rrect' },
+    { country: 'Tailandia', word: 'ขาเข้า', local: 'THAILAND', fmt: 'DD MON YYYY', lang: 'en', shape: 'round' },
+    { country: 'Vietnam', word: 'NHẬP CẢNH', local: 'VIỆT NAM', fmt: 'DD/MM/YYYY', shape: 'rect' },
+    { country: 'Indonesia', word: 'KEDATANGAN', local: 'INDONESIA', fmt: 'DD MON YYYY', lang: 'en', shape: 'oval' },
+    { country: 'Australia', word: 'ARRIVED', local: 'AUSTRALIA', fmt: 'DD MON YYYY', lang: 'en', shape: 'round' },
+    { country: 'Nueva Zelanda', word: 'HAERE MAI', local: 'NEW ZEALAND', fmt: 'DD MON YY', lang: 'en', shape: 'rrect' }
   ];
+  const MONTHS = {
+    en: ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],
+    es: ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'],
+    pt: ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'],
+    nl: ['JAN','FEB','MRT','APR','MEI','JUN','JUL','AUG','SEP','OKT','NOV','DEC'],
+  };
+  function fmtDate(s, d = new Date(2026, 11, 18)) {
+    const p2 = (n) => String(n).padStart(2, '0');
+    return s.fmt.replace('YYYY', d.getFullYear()).replace('YY', p2(d.getFullYear() % 100))
+      .replace('MON', MONTHS[s.lang || 'en'][d.getMonth()]).replace('MM', p2(d.getMonth() + 1)).replace('DD', p2(d.getDate()));
+  }
+  // Ciudad de muestra (en el ticket real la pone el agente: CIUDAD · CÓDIGO del destino)
+  const SAMPLE_CITY = { 'Francia': 'PARÍS · CDG', 'Japón': 'TOKIO · NRT', 'México': 'CANCÚN · CUN', 'Estados Unidos': 'NUEVA YORK · JFK' };
 
   const $ = (id) => document.getElementById(id);
   const set = (id, text) => { $(id).textContent = text; };
@@ -148,14 +192,15 @@
 
   let current = -1;
   function renderStamp(s, rot) {
+    const city = SAMPLE_CITY[s.country] || (s.local + ' · XXX');
     let box;
     if (s.shape === 'oval') {
       box = el('div', 's-oval');
-      box.append(el('span', 'w', s.word), el('span', 'd', s.date), el('span', 'c', s.city + ' · ' + s.country));
+      box.append(el('span', 'w', s.word), el('span', 'd', fmtDate(s)), el('span', 'c', city), el('span', 'k', s.local));
     } else {
-      box = el('div', s.shape === 'round' ? 's-round' : 's-rect');
+      box = el('div', s.shape === 'round' ? 's-round' : s.shape === 'rrect' ? 's-rrect' : 's-rect');
       const inner = el('div');
-      inner.append(el('span', 'w', s.word), el('span', 'd', s.date), el('span', 'c', s.city), el('span', 'k', s.country));
+      inner.append(el('span', 'w', s.word), el('span', 'd', fmtDate(s)), el('span', 'c', city), el('span', 'k', s.local));
       box.append(inner);
     }
     box.style.transform = 'rotate(' + rot + 'deg)';
