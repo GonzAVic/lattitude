@@ -42,7 +42,7 @@ export async function onRequestGet({ request, env }: PedidosCtx) {
     time: merida(job.created_at),
     name: job.name,
     member_code: job.member_code,
-    items: items.map((i) => ({ name: i.name, n: i.n })), // el ticket no lleva precios: se cobra en barra
+    items: items.map((i) => ({ name: i.name, n: i.n, mods: i.mods ?? [] })), // sin precios: se cobra en barra
     notes: job.notes ?? "",
     // El vuelo (FROM → TO del ticket): { code, city, country, lat, lon }; null en pedidos de antes de los vuelos.
     origin: airport(job.origin) ?? null,

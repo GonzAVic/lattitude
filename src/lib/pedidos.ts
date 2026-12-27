@@ -6,7 +6,9 @@ import { sameSecret, type D1Database } from "./longitude-server";
 import { OPTIONS } from "../scripts/peeps";
 
 export type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
-export type OrderItem = { id: string; name: string; n: number; price: number };
+// sel = opciones elegidas (src/lib/modificadores.ts); mods = cómo se leen ("Frío", "Leche avena", "+Shot extra").
+// price = precio unitario con las opciones.
+export type OrderItem = { id: string; name: string; n: number; price: number; sel?: import("./modificadores").Sel; mods?: string[] };
 export type PedidosEnv = {
   DB: D1Database;
   PRINTER_TOKEN?: string;   // secreto compartido con la Raspberry Pi

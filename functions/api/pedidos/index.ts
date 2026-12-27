@@ -18,6 +18,7 @@ import {
   cardFromRequest, findItem, guestFromBody, validOrderToken, verifyCard, type Member, type OrderItem, type PedidosCtx,
 } from "../../../src/lib/pedidos";
 import { HOME, airport, pickDestination } from "../../../src/lib/aeropuertos";
+import { clean, extraPrice, keyOf, labels } from "../../../src/lib/modificadores";
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
 
@@ -47,14 +48,23 @@ export async function onRequestPost({ request, env }: PedidosCtx) {
   if (guest) member = await guestFromBody(b);   // sin tarjeta válida: como invitado
   if (!member) return json(401, { error: b.guest ? "guest" : "card" });
 
-  // Precios y nombres del menú del servidor; del navegador solo se acepta id y cantidad.
-  const counts = new Map<string, number>();
-  for (const i of (Array.isArray(b.items) ? b.items : []).slice(0, 40) as { id?: unknown; n?: unknown }[]) {
+  // Precios y nombres del menú del servidor; del navegador solo se acepta id, cantidad y opciones (que se validan
+  // con las reglas de src/lib/modificadores.ts y se cobran aquí). Misma bebida con otras opciones = otra línea.
+  const lines = new Map<string, OrderItem>();
+  for (const i of (Array.isArray(b.items) ? b.items : []).slice(0, 40) as { id?: unknown; n?: unknown; sel?: unknown }[]) {
     const id = text(i?.id, 80);
     const n = Math.max(0, Math.min(MAX_ITEMS, Math.floor(Number(i?.n) || 0)));
-    if (findItem(id) && n > 0) counts.set(id, (counts.get(id) ?? 0) + n);
+    const c = findItem(id);
+    if (!c || n < 1) continue;
+    const sel = clean(id, i?.sel);
+    if (!sel) return json(400, { error: "invalid", field: "options" });
+    const key = keyOf(id, sel);
+    const prev = lines.get(key);
+    if (prev) { prev.n += n; continue; }
+    const mods = labels(id, sel);
+    lines.set(key, { id, name: c.name, n, price: c.price + extraPrice(sel), ...(mods.length || sel.temp || sel.milk ? { sel, mods } : {}) });
   }
-  const items: OrderItem[] = [...counts].map(([id, n]) => { const c = findItem(id)!; return { id, name: c.name, n, price: c.price }; });
+  const items: OrderItem[] = [...lines.values()];
   const pieces = items.reduce((a, i) => a + i.n, 0);
   if (pieces < 1 || pieces > MAX_ITEMS) return json(400, { error: "invalid", field: "items" });
   const notes = text(b.notes, 140);

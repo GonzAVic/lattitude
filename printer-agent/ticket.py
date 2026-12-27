@@ -242,11 +242,19 @@ def carry_on(c: "Draw", y: float, items: list, notes: str) -> float:
         y += normal_lh(11)
         f_item, lh_item = mono(400, 18), normal_lh(18)
         qty_w = max(c.width(f"{int(i['n'])} ×", f_item) for i in items) + 9
+        f_mod, lh_mod = mono(700, 13), normal_lh(13)
         for it in items:
             c.text(PADX, y, f"{int(it['n'])} ×", f_item, lh_item)
             for line in wrap(str(it["name"]).upper(), f_item, INNER - qty_w):
                 c.text(PADX + qty_w, y, line, f_item, lh_item)
                 y += lh_item
+            # Opciones (2026-12-27): "FRÍO · LECHE AVENA · +SHOT EXTRA", debajo del producto, para el barista
+            mods = [str(m) for m in (it.get("mods") or []) if m]
+            if mods:
+                for line in wrap(" · ".join(mods).upper(), f_mod, INNER - qty_w):
+                    c.text(PADX + qty_w, y, line, f_mod, lh_mod)
+                    y += lh_mod
+                y += 4
     if notes:
         if items:
             y += 10

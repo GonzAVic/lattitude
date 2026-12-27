@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }: PedidosCtx) {
       day: o.day,
       time: merida(o.created_at),
       status: o.status,
-      items: (JSON.parse(o.items) as OrderItem[]).map((i) => ({ id: i.id, name: i.name, n: i.n, available: !!findItem(i.id) })),
+      items: (JSON.parse(o.items) as OrderItem[]).map((i) => ({ id: i.id, name: i.name, n: i.n, sel: i.sel, mods: i.mods ?? [], available: !!findItem(i.id) })),
     })),
   });
 }

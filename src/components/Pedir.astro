@@ -6,6 +6,7 @@
 import ArrowIcon from "./ArrowIcon.astro";
 import { menuSections, menuExtras, localePath } from "../i18n/content";
 import { CATALOG, MAX_ITEMS } from "../lib/pedidos";
+import { hasOptions } from "../lib/modificadores";
 
 const sections = menuSections.es;
 const extras = menuExtras.es;
@@ -61,7 +62,7 @@ const cardHref = localePath("es", "/lealtad/");
         {sec.items.map((it) => {
           const id = idOf(sec.id, it.name);
           return (
-            <article class="menu-item pd-item" data-pd-item={id} data-name={it.name} data-price={it.price}>
+            <article class="menu-item pd-item" data-pd-item={id} data-name={it.name} data-price={it.price} data-pd-opts={hasOptions(id) ? "" : undefined}>
               <div class="menu-item-top">
                 <h3>
                   {it.name}
@@ -72,6 +73,7 @@ const cardHref = localePath("es", "/lealtad/");
               <p>{it.desc}</p>
               <div class="pd-step" data-pd-step>
                 <button type="button" class="pd-add hoverable" data-pd-plus aria-label={`Agregar ${it.name}`}>Agregar <span aria-hidden="true">+</span></button>
+                <span class="pd-in meta" data-pd-in hidden></span>
                 <div class="pd-qty" data-pd-qty hidden>
                   <button type="button" class="hoverable" data-pd-minus aria-label={`Quitar un ${it.name}`}>−</button>
                   <output data-pd-n aria-live="polite">0</output>
@@ -233,6 +235,19 @@ const cardHref = localePath("es", "/lealtad/");
       <button type="submit" class="btn hoverable pd-sheet-send">Listo, a pedir <ArrowIcon dir="right" /></button>
       <p class="meta muted pd-g-hint">Se guarda en este celular. Cuando saques tu tarjeta, tu nombre, tu avatar y tus vuelos ya van a estar ahí.</p>
     </form>
+  </div>
+  <!-- Drawer de opciones de una bebida: temperatura, leche y extras (reglas en src/lib/modificadores.ts) -->
+  <div class="pd-sheet pd-msheet" data-pd-msheet role="dialog" aria-modal="true" aria-labelledby="pd-m-name" hidden>
+    <div class="pd-sheet-backdrop" data-pd-mclose></div>
+    <div class="pd-sheet-panel">
+      <div class="pd-sheet-head">
+        <span class="meta">Tu bebida</span>
+        <button type="button" class="pd-sheet-x hoverable" data-pd-mclose aria-label="Cerrar">×</button>
+      </div>
+      <div class="pd-m-top"><h2 id="pd-m-name" data-pd-m-name></h2><span class="menu-price" data-pd-m-base></span></div>
+      <div data-pd-m-groups></div>
+      <button type="button" class="btn hoverable pd-sheet-send" data-pd-m-add>Agregar <ArrowIcon dir="right" /></button>
+    </div>
   </div>
   <p class="pd-error" data-pd-error role="alert" hidden></p>
 
@@ -410,7 +425,24 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-history-list :global(.pd-h-again){grid-column:2;grid-row:1 / span 2;min-height:36px;padding:0 12px;border:1px solid #000;background:none;color:#000;cursor:pointer;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
   .pd-history-list :global(.pd-h-again:hover){background:#000;color:#fff}
   .pd-history-list :global(.pd-h-again[disabled]){opacity:.35;pointer-events:none}
-  .pd-step{margin-top:12px;min-height:36px;display:flex}
+  .pd-step{margin-top:12px;min-height:36px;display:flex;align-items:center;gap:12px}
+  .pd-in[hidden]{display:none}
+  .pd-m-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:2px 0 6px}
+  .pd-m-top h2{margin:0;font-size:28px;letter-spacing:-.04em}
+  /* los grupos y botones de opciones los crea el script: van con :global dentro del drawer */
+  .pd-msheet :global(.pd-m-group){margin:16px 0 0;padding:0;border:0;min-width:0}
+  .pd-msheet :global(.pd-m-group legend){display:flex;justify-content:space-between;width:100%;padding:0;margin-bottom:8px}
+  .pd-msheet :global(.pd-m-group .req){color:#000;font-weight:700}
+  .pd-msheet :global(.pd-m-group.is-missing .req){color:#c0392b}
+  .pd-msheet :global(.pd-m-group.is-missing .pd-m-opts){animation:pd-nudge .35s}
+  @keyframes pd-nudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .pd-msheet :global(.pd-m-opts){display:flex;flex-wrap:wrap;gap:6px}
+  .pd-msheet :global(.pd-m-opts button){min-height:40px;padding:0 14px;border:1px solid #000;border-radius:999px;background:#fff;color:#000;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+  .pd-msheet :global(.pd-m-opts button small){font-weight:400;margin-left:6px;opacity:.7}
+  .pd-msheet :global(.pd-m-opts button[aria-pressed=true]){background:#000;color:#fff}
+  .pd-msheet :global(.pd-m-opts button[aria-pressed=true] small){opacity:.85}
+  .pd-s-items :global(.nm small){display:block;margin-top:2px;font:400 11px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;color:#555}
+  @media (prefers-reduced-motion:reduce){ .pd-msheet :global(.pd-m-group.is-missing .pd-m-opts){animation:none} }
   .pd-item{padding:18px 0 20px}
   .pd-item p{margin-top:6px}
   .pd-add{min-height:36px;padding:0 12px;border:1px solid #000;background:none;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:10px;cursor:pointer;color:#000}
@@ -479,6 +511,7 @@ const cardHref = localePath("es", "/lealtad/");
   import { HOME, airport, km, type Airport } from "../lib/aeropuertos";
   import type { Flight } from "../scripts/vuelos-mapa";
   import type { PeepState, PeepPart } from "../scripts/peeps";
+  import { choices, complete, extraPrice, initial, keyOf, labels, parseKey, type Sel } from "../lib/modificadores";
 
   type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
   type Card = { name: string; code: string; avatar: Avatar | null; savedAvatar?: Avatar | null };
@@ -645,20 +678,23 @@ const cardHref = localePath("es", "/lealtad/");
       const list = $("[data-pd-s-items]");
       list.innerHTML = "";
       let p = 0;
-      for (const el of items) {
-        const id = el.dataset.pdItem!, n = qty.get(id) ?? 0;
+      for (const [key, n] of qty) {
         if (!n) continue;
+        const { id, sel } = parseKey(key), el = itemEl(id);
+        if (!el) continue;
         p += n;
         const li = document.createElement("li");
         li.innerHTML = `<span class="nm"></span><span class="pd-qty"><button type="button" data-s="-1"></button><output></output><button type="button" data-s="1">+</button></span><span class="pr"></span>`;
-        li.dataset.id = id;
+        li.dataset.id = key;
+        const mods = labels(id, sel);
         $(".nm", li).textContent = el.dataset.name!;
+        if (mods.length) $(".nm", li).append(Object.assign(document.createElement("small"), { textContent: mods.join(" · ") }));
         const [minus, plus] = $$<HTMLButtonElement>("button", li);
         minus.textContent = "−";
         minus.setAttribute("aria-label", `Quitar un ${el.dataset.name}`);
         plus.setAttribute("aria-label", `Agregar otro ${el.dataset.name}`);
         $("output", li).textContent = String(n);
-        $(".pr", li).textContent = money(n * Number(el.dataset.price));
+        $(".pr", li).textContent = money(n * unit(key));
         list.append(li);
       }
       $("[data-pd-s-empty]").hidden = p > 0;
@@ -692,6 +728,7 @@ const cardHref = localePath("es", "/lealtad/");
       html.style.scrollBehavior = prev;
     };
     function openSheet() {
+      $("[data-pd-error]").hidden = true; // el aviso de "Agregado" taparía el total del pedido
       lastFocus = document.activeElement as HTMLElement;
       sheet.hidden = false;
       lockScroll();
@@ -709,7 +746,8 @@ const cardHref = localePath("es", "/lealtad/");
     $$("[data-pd-close]").forEach((b) => b.addEventListener("click", closeSheet));
     addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (!$("[data-pd-gsheet]").hidden) closeGuest();
+      if (!$("[data-pd-msheet]").hidden) closeMods();
+      else if (!$("[data-pd-gsheet]").hidden) closeGuest();
       else if (!$("[data-pd-fsheet]").hidden) closeFlights();
       else closeSheet();
     });
@@ -807,16 +845,25 @@ const cardHref = localePath("es", "/lealtad/");
     const qty = new Map<string, number>();
     try { for (const [k, v] of Object.entries(JSON.parse(sessionStorage.getItem(CART_KEY) ?? "{}"))) qty.set(k, Number(v) || 0); } catch {}
     const pieces = () => [...qty.values()].reduce((a, n) => a + n, 0);
+    // Las llaves del carrito son líneas: el id solo, o id~temp~leche~extras (src/lib/modificadores.ts).
+    const byId = new Map(items.map((el) => [el.dataset.pdItem!, el]));
+    const itemEl = (id: string) => byId.get(id);
+    const unit = (key: string) => { const { id, sel } = parseKey(key); return Number(itemEl(id)?.dataset.price ?? 0) + extraPrice(sel); };
+    const countOf = (id: string) => [...qty].reduce((a, [k, n]) => a + (parseKey(k).id === id ? n : 0), 0);
 
     function refresh() {
       let total = 0;
+      for (const [k, n] of qty) total += n * unit(k);
       for (const el of items) {
-        const n = qty.get(el.dataset.pdItem!) ?? 0;
-        total += n * Number(el.dataset.price);
+        const id = el.dataset.pdItem!, n = countOf(id), opts = el.hasAttribute("data-pd-opts");
         el.classList.toggle("is-in", n > 0);
-        $("[data-pd-qty]", el).hidden = n === 0;
-        $<HTMLButtonElement>(".pd-add", el).hidden = n > 0;
+        // Con opciones: siempre "Agregar" (abre las opciones) y cuántas lleva; se quitan en el pedido.
+        $("[data-pd-qty]", el).hidden = opts || n === 0;
+        $<HTMLButtonElement>(".pd-add", el).hidden = !opts && n > 0;
         $("[data-pd-n]", el).textContent = String(n);
+        const inn = $("[data-pd-in]", el);
+        inn.hidden = !opts || n === 0;
+        inn.textContent = `${n} en tu pedido`;
       }
       for (const t of tabs) {
         if (t.dataset.pdTab === "notas") {
@@ -824,7 +871,7 @@ const cardHref = localePath("es", "/lealtad/");
           $("[data-pd-tab-n]", t).hidden = !has;
           continue;
         }
-        const n = items.filter((el) => el.closest("[data-pd-panel]")!.id === t.dataset.pdTab).reduce((a, el) => a + (qty.get(el.dataset.pdItem!) ?? 0), 0);
+        const n = items.filter((el) => el.closest("[data-pd-panel]")!.id === t.dataset.pdTab).reduce((a, el) => a + countOf(el.dataset.pdItem!), 0);
         const badge = $("[data-pd-tab-n]", t);
         badge.textContent = String(n); badge.hidden = n === 0;
       }
@@ -847,6 +894,7 @@ const cardHref = localePath("es", "/lealtad/");
       const id = el.dataset.pdItem!;
       $$("[data-pd-plus]", el).forEach((b) => b.addEventListener("click", () => {
         if (pieces() >= MAX) return showError(`Máximo ${MAX} piezas por pedido.`);
+        if (el.hasAttribute("data-pd-opts")) return openMods(id);
         qty.set(id, (qty.get(id) ?? 0) + 1);
         refresh();
       }));
@@ -855,6 +903,75 @@ const cardHref = localePath("es", "/lealtad/");
         refresh();
       });
     }
+
+    // --- Opciones de una bebida
+    const msheet = $("[data-pd-msheet]");
+    let mId = "", mSel: Sel = { extras: [] }, mFocus: HTMLElement | null = null;
+    function paintMods() {
+      const el = itemEl(mId)!, c = choices(mId, mSel)!;
+      mSel.extras = mSel.extras.filter((e) => c.extras.some((x) => x.id === e)); // p. ej. sin proteína si es caliente
+      const box = $("[data-pd-m-groups]");
+      box.innerHTML = "";
+      const group = (key: string, title: string, note: string, opts: { id: string; name: string; price: number }[], on: (id: string) => boolean, pick: (id: string) => void) => {
+        if (!opts.length) return;
+        const fs = document.createElement("fieldset");
+        fs.className = "pd-m-group";
+        fs.dataset.group = key;
+        fs.innerHTML = `<legend class="meta"><span></span><span class="${key === "temp" ? "req" : "muted"}"></span></legend><div class="pd-m-opts"></div>`;
+        $("legend span", fs).textContent = title;
+        $$("legend span", fs)[1].textContent = note;
+        for (const o of opts) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("aria-pressed", String(on(o.id)));
+          b.textContent = o.name;
+          if (o.price) b.append(Object.assign(document.createElement("small"), { textContent: `+$${o.price}` }));
+          b.addEventListener("click", () => { pick(o.id); paintMods(); });
+          $(".pd-m-opts", fs).append(b);
+        }
+        box.append(fs);
+      };
+      group("temp", "Temperatura", "Elige una", c.temps, (t) => mSel.temp === t, (t) => (mSel = { ...mSel, temp: t as Sel["temp"] }));
+      group("milk", "Leche", "Deslactosada incluida", c.milks, (m) => mSel.milk === m, (m) => (mSel = { ...mSel, milk: m }));
+      group("extras", "Extras", "Opcional", c.extras, (e) => mSel.extras.includes(e),
+        (e) => (mSel = { ...mSel, extras: mSel.extras.includes(e) ? mSel.extras.filter((x) => x !== e) : [...mSel.extras, e] }));
+      const add = $<HTMLButtonElement>("[data-pd-m-add]");
+      add.firstChild!.textContent = complete(mId, mSel) ? `Agregar · $${Number(el.dataset.price) + extraPrice(mSel)} ` : "Elige caliente o frío ";
+    }
+    function openMods(id: string) {
+      const el = itemEl(id)!;
+      mId = id; mSel = initial(id);
+      $("[data-pd-m-name]").textContent = el.dataset.name!;
+      $("[data-pd-m-base]").textContent = `$${el.dataset.price}`;
+      paintMods();
+      mFocus = document.activeElement as HTMLElement;
+      msheet.hidden = false;
+      lockScroll();
+      $<HTMLButtonElement>("[data-pd-msheet] .pd-sheet-x").focus({ preventScroll: true });
+    }
+    function closeMods() {
+      if (msheet.hidden) return;
+      msheet.hidden = true;
+      unlockScroll();
+      mFocus?.focus({ preventScroll: true });
+    }
+    $$("[data-pd-mclose]").forEach((b) => b.addEventListener("click", closeMods));
+    $("[data-pd-m-add]").addEventListener("click", () => {
+      if (!complete(mId, mSel)) {
+        // Falta la temperatura: se marca el grupo (no un botón muerto)
+        const g = $("[data-pd-m-groups] [data-group=temp]");
+        g.classList.remove("is-missing"); void g.offsetWidth; g.classList.add("is-missing");
+        return;
+      }
+      if (pieces() >= MAX) return showError(`Máximo ${MAX} piezas por pedido.`);
+      const key = keyOf(mId, mSel);
+      qty.set(key, (qty.get(key) ?? 0) + 1);
+      closeMods();
+      refresh();
+      const mods = labels(mId, mSel);
+      showError(`Agregado: ${itemEl(mId)!.dataset.name}${mods.length ? ` · ${mods.join(" · ")}` : ""}`, true);
+      track("item_options_added", { item: mId, options: mods.length });
+    });
 
     // --- Enviar
     const err = $("[data-pd-error]");
@@ -883,15 +1000,17 @@ const cardHref = localePath("es", "/lealtad/");
         return openGuest("send", true);
       }
       send.disabled = true;
-      const list = items.filter((el) => (qty.get(el.dataset.pdItem!) ?? 0) > 0)
-        .map((el) => ({ id: el.dataset.pdItem!, n: qty.get(el.dataset.pdItem!)!, name: el.dataset.name! }));
+      const list = [...qty].filter(([, n]) => n > 0).map(([key, n]) => {
+        const { id, sel } = parseKey(key), mods = labels(id, sel);
+        return { id, n, sel, name: `${itemEl(id)?.dataset.name ?? ""}${mods.length ? ` · ${mods.join(" · ")}` : ""}` };
+      });
       try {
         const res = await fetch("/api/pedidos", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...(mode === "guest" ? { guest: { ...readGuest(), avatar: readPeep() } } : { card: cardToken() }),
-            order: orderToken, items: list.map(({ id, n }) => ({ id, n })), notes: $<HTMLTextAreaElement>("[data-pd-notes]").value,
+            order: orderToken, items: list.map(({ id, n, sel }) => ({ id, n, sel })), notes: $<HTMLTextAreaElement>("[data-pd-notes]").value,
           }),
         });
         const data = (await res.json().catch(() => ({}))) as { ok?: boolean; number?: number; name?: string; error?: string; flight?: { from: Airport; to: Airport } | null };
@@ -1004,7 +1123,7 @@ const cardHref = localePath("es", "/lealtad/");
     $("[data-pd-again]").addEventListener("click", () => { $("[data-pd-done]").hidden = true; loadHistory(); window.scrollTo({ top: 0 }); });
 
     // --- Historial: "Tus pedidos" y "Pedir lo mismo"
-    type Past = { number: number; day: string; time: string; status: string; items: { id: string; name: string; n: number; available: boolean }[] };
+    type Past = { number: number; day: string; time: string; status: string; items: { id: string; name: string; n: number; sel?: Sel; mods?: string[]; available: boolean }[] };
     const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
     const fecha = (day: string) => `${Number(day.slice(8, 10))} ${MESES[Number(day.slice(5, 7)) - 1]}`;
     // --- Vuelos: dónde está (de dónde sale el siguiente) y el mapa
@@ -1132,7 +1251,7 @@ const cardHref = localePath("es", "/lealtad/");
       list.innerHTML = "";
       for (const o of orders) {
         const li = document.createElement("li");
-        const items = Object.assign(document.createElement("div"), { className: "pd-h-items", textContent: o.items.map((i) => `${i.n} × ${i.name}`).join(", ") });
+        const items = Object.assign(document.createElement("div"), { className: "pd-h-items", textContent: o.items.map((i) => `${i.n} × ${i.name}${i.mods?.length ? ` (${i.mods.join(", ")})` : ""}`).join(", ") });
         const meta = Object.assign(document.createElement("div"), { className: "pd-h-meta meta muted", textContent: `${fecha(o.day)} · ${o.time} · Nº ${o.number}` });
         const again = Object.assign(document.createElement("button"), { type: "button", className: "pd-add pd-h-again hoverable", textContent: "Pedir lo mismo" });
         const ok = o.items.filter((i) => i.available);
@@ -1140,7 +1259,7 @@ const cardHref = localePath("es", "/lealtad/");
         again.addEventListener("click", () => {
           qty.clear();
           let left = MAX;
-          for (const i of ok) { const n = Math.min(i.n, left); if (n > 0) qty.set(i.id, n); left -= n; }
+          for (const i of ok) { const n = Math.min(i.n, left); const k = i.sel ? keyOf(i.id, i.sel) : i.id; if (n > 0) qty.set(k, (qty.get(k) ?? 0) + n); left -= n; }
           refresh();
           track("order_repeat_clicked", { source: "pedir_history" });
           showError(ok.length < o.items.length ? "Algunas cosas ya no están en el menú; agregamos el resto." : "Listo: revisa y toca Enviar a barra.", true);
