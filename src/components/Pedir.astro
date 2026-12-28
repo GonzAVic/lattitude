@@ -246,7 +246,14 @@ const cardHref = localePath("es", "/lealtad/");
       </div>
       <div class="pd-m-top"><h2 id="pd-m-name" data-pd-m-name></h2><span class="menu-price" data-pd-m-base></span></div>
       <div data-pd-m-groups></div>
-      <button type="button" class="btn hoverable pd-sheet-send" data-pd-m-add>Agregar <ArrowIcon dir="right" /></button>
+      <div class="pd-m-foot">
+        <div class="pd-qty pd-m-qty" role="group" aria-label="Cantidad">
+          <button type="button" class="hoverable" data-pd-m-minus aria-label="Una menos">−</button>
+          <output data-pd-m-n aria-live="polite">1</output>
+          <button type="button" class="hoverable" data-pd-m-plus aria-label="Una más">+</button>
+        </div>
+        <button type="button" class="btn hoverable pd-sheet-send" data-pd-m-add>Agregar <ArrowIcon dir="right" /></button>
+      </div>
     </div>
   </div>
   <p class="pd-error" data-pd-error role="alert" hidden></p>
@@ -427,6 +434,10 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-history-list :global(.pd-h-again[disabled]){opacity:.35;pointer-events:none}
   .pd-step{margin-top:12px;min-height:36px;display:flex;align-items:center;gap:12px}
   .pd-in[hidden]{display:none}
+  .pd-m-foot{display:flex;gap:10px;align-items:stretch;margin-top:16px}
+  .pd-m-foot .pd-sheet-send{flex:1;margin-top:0;min-width:0}
+  .pd-m-qty button{width:44px}
+  .pd-m-qty output{min-width:38px}
   .pd-m-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:2px 0 6px}
   .pd-m-top h2{margin:0;font-size:28px;letter-spacing:-.04em}
   /* los grupos y botones de opciones los crea el script: van con :global dentro del drawer */
@@ -782,6 +793,7 @@ const cardHref = localePath("es", "/lealtad/");
       gState = readPeep() ?? P.sampleState(Math.random().toString(36).slice(2));
       $<HTMLInputElement>("[data-pd-gname]").value = readGuest()?.name ?? "";
       $("[data-pd-gerror]").hidden = true;
+      $("[data-pd-error]").hidden = true;
       await paintGuest();
       if (!sheet.hidden) closeSheet();
       gFocus = document.activeElement as HTMLElement;
@@ -906,7 +918,7 @@ const cardHref = localePath("es", "/lealtad/");
 
     // --- Opciones de una bebida
     const msheet = $("[data-pd-msheet]");
-    let mId = "", mSel: Sel = { extras: [] }, mFocus: HTMLElement | null = null;
+    let mId = "", mSel: Sel = { extras: [] }, mQty = 1, mFocus: HTMLElement | null = null;
     function paintMods() {
       const el = itemEl(mId)!, c = choices(mId, mSel)!;
       mSel.extras = mSel.extras.filter((e) => c.extras.some((x) => x.id === e)); // p. ej. sin proteína si es caliente
@@ -936,11 +948,15 @@ const cardHref = localePath("es", "/lealtad/");
       group("extras", "Extras", "Opcional", c.extras, (e) => mSel.extras.includes(e),
         (e) => (mSel = { ...mSel, extras: mSel.extras.includes(e) ? mSel.extras.filter((x) => x !== e) : [...mSel.extras, e] }));
       const add = $<HTMLButtonElement>("[data-pd-m-add]");
-      add.firstChild!.textContent = complete(mId, mSel) ? `Agregar · $${Number(el.dataset.price) + extraPrice(mSel)} ` : "Elige caliente o frío ";
+      $("[data-pd-m-n]").textContent = String(mQty);
+      add.firstChild!.textContent = complete(mId, mSel)
+        ? `Agregar${mQty > 1 ? ` ${mQty}` : ""} · $${(Number(el.dataset.price) + extraPrice(mSel)) * mQty} `
+        : "Elige caliente o frío ";
     }
     function openMods(id: string) {
       const el = itemEl(id)!;
-      mId = id; mSel = initial(id);
+      mId = id; mSel = initial(id); mQty = 1;
+      $("[data-pd-error]").hidden = true; // el aviso de la bebida anterior no tapa estas opciones
       $("[data-pd-m-name]").textContent = el.dataset.name!;
       $("[data-pd-m-base]").textContent = `$${el.dataset.price}`;
       paintMods();
@@ -956,6 +972,11 @@ const cardHref = localePath("es", "/lealtad/");
       mFocus?.focus({ preventScroll: true });
     }
     $$("[data-pd-mclose]").forEach((b) => b.addEventListener("click", closeMods));
+    $("[data-pd-m-minus]").addEventListener("click", () => { mQty = Math.max(1, mQty - 1); paintMods(); });
+    $("[data-pd-m-plus]").addEventListener("click", () => {
+      if (pieces() + mQty >= MAX) return showError(`Máximo ${MAX} piezas por pedido.`);
+      mQty++; paintMods();
+    });
     $("[data-pd-m-add]").addEventListener("click", () => {
       if (!complete(mId, mSel)) {
         // Falta la temperatura: se marca el grupo (no un botón muerto)
@@ -963,13 +984,13 @@ const cardHref = localePath("es", "/lealtad/");
         g.classList.remove("is-missing"); void g.offsetWidth; g.classList.add("is-missing");
         return;
       }
-      if (pieces() >= MAX) return showError(`Máximo ${MAX} piezas por pedido.`);
+      if (pieces() + mQty > MAX) return showError(`Máximo ${MAX} piezas por pedido.`);
       const key = keyOf(mId, mSel);
-      qty.set(key, (qty.get(key) ?? 0) + 1);
+      qty.set(key, (qty.get(key) ?? 0) + mQty);
       closeMods();
       refresh();
       const mods = labels(mId, mSel);
-      showError(`Agregado: ${itemEl(mId)!.dataset.name}${mods.length ? ` · ${mods.join(" · ")}` : ""}`, true);
+      showError(`Agregado: ${mQty > 1 ? `${mQty} × ` : ""}${itemEl(mId)!.dataset.name}${mods.length ? ` · ${mods.join(" · ")}` : ""}`, true);
       track("item_options_added", { item: mId, options: mods.length });
     });
 
