@@ -9,6 +9,7 @@
 // - Extras: shot extra en las que llevan café; vainilla sin azúcar en las que llevan café o leche;
 //   proteína solo en bebidas FRÍAS con leche. Sin tamaños.
 // - Sin opciones (se agregan directo): espresso, filtrados, agua, coca cola, refreshers y alimentos.
+// - Leche en americano o cold brew: va en la nota (no es opción).
 // - Flat white solo caliente; capuccino frío o caliente.
 
 export type Temp = "caliente" | "frio";
@@ -30,22 +31,24 @@ export const EXTRAS: Opt[] = [
 ];
 const DEFAULT_MILK = "deslactosada";
 
-type Rule = { temp: Temp | "ambas" | null; milk: boolean; coffee: boolean };
-const r = (temp: Rule["temp"], milk: boolean, coffee: boolean): Rule => ({ temp, milk, coffee });
+// noShot / noVanilla: excepciones (decididas 2026-12-28): el cold brew no lleva shot extra; los tonics no llevan vainilla.
+type Rule = { temp: Temp | "ambas" | null; milk: boolean; coffee: boolean; noShot?: boolean; noVanilla?: boolean };
+const r = (temp: Rule["temp"], milk: boolean, coffee: boolean, ex: { noShot?: boolean; noVanilla?: boolean } = {}): Rule =>
+  ({ temp, milk, coffee, ...ex });
 const RULES: Record<string, Rule> = {
   "con-cafe--americano": r("ambas", false, true),
   "con-cafe--capuccino": r("ambas", true, true),
   "con-cafe--flat-white": r("caliente", true, true),
   "con-cafe--latte": r("ambas", true, true),
   "con-cafe--moka": r("ambas", true, true),
-  "con-cafe--espresso-tonic": r("frio", false, true),
-  "con-cafe--cold-brew": r("frio", false, true),
-  "con-cafe--cold-brew-latte": r("frio", true, true),
+  "con-cafe--espresso-tonic": r("frio", false, true, { noVanilla: true }),
+  "con-cafe--cold-brew": r("frio", false, true, { noShot: true }),
+  "con-cafe--cold-brew-latte": r("frio", true, true, { noShot: true }),
   "con-cafe--caramel-latte": r("ambas", true, true),
   "con-cafe--dirty-horchata": r("ambas", true, true),
-  "con-cafe--orange-tonic": r("frio", false, true),
-  "con-cafe--mango-lychee-tonic": r("frio", false, true),
-  "con-cafe--frutos-rojos-tonic": r("frio", false, true),
+  "con-cafe--orange-tonic": r("frio", false, true, { noVanilla: true }),
+  "con-cafe--mango-lychee-tonic": r("frio", false, true, { noVanilla: true }),
+  "con-cafe--frutos-rojos-tonic": r("frio", false, true, { noVanilla: true }),
   "con-cafe--dirty-matcha": r("ambas", true, true),
   "con-cafe--dirty-chai-latte": r("ambas", true, true),
   "sin-cafe--te-infusion": r("caliente", false, false),
@@ -69,7 +72,9 @@ export function choices(id: string, sel: Sel = { extras: [] }) {
   const ru = rule(id);
   if (!ru) return null;
   const extras = EXTRAS.filter((e) =>
-    e.id === "shot" ? ru.coffee : e.id === "vainilla" ? ru.coffee || ru.milk : ru.milk && tempOf(id, sel) === "frio");
+    e.id === "shot" ? ru.coffee && !ru.noShot
+      : e.id === "vainilla" ? (ru.coffee || ru.milk) && !ru.noVanilla
+      : ru.milk && tempOf(id, sel) === "frio");
   return { temps: ru.temp === "ambas" ? TEMPS : [], milks: ru.milk ? MILKS : [], extras };
 }
 
