@@ -334,10 +334,11 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-guest-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
   .pd-guest-bar .pd-add{text-decoration:none;white-space:nowrap}
   .pd-avatar-wrap{position:relative}
-  .pd-avatar-edit{position:absolute;right:-4px;bottom:12px;display:grid;place-items:center;width:40px;height:40px;border:1.5px solid #000;border-radius:50%;background:#fff;color:#000;cursor:pointer}
+  .pd-avatar-edit{position:absolute;right:-14px;bottom:16px;display:grid;place-items:center;width:32px;height:32px;border:1.5px solid #000;border-radius:50%;background:#fff;color:#000;cursor:pointer}
   .pd-avatar-edit[hidden]{display:none}
+  .pd-avatar-edit::after{content:"";position:absolute;inset:-7px;border-radius:50%} /* área de toque de 46 px */
   .pd-avatar-edit:hover{background:#000;color:#fff}
-  .pd-avatar-edit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pd-avatar-edit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .pd-g-title{margin:4px 0 16px;font-size:24px;letter-spacing:-.04em;line-height:1.05}
   .pd-g-field{display:block}
   .pd-g-field input{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #000;border-radius:0;font:inherit;font-size:16px}
