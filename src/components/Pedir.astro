@@ -31,11 +31,14 @@ const cardHref = localePath("es", "/lealtad/");
     <div class="pd-none-ctas" data-pd-none-ctas hidden>
       <button type="button" class="btn hoverable" data-pd-guest-open aria-haspopup="dialog">Pedir con mi nombre <ArrowIcon dir="right" /></button>
       <a class="pd-card-link hoverable" href={cardHref}>¿Quieres sellos? Saca tu tarjeta</a>
+      <button type="button" class="pd-find-link hoverable" data-pd-find-open aria-haspopup="dialog">¿Ya tienes tarjeta? Ábrela con tu correo</button>
     </div>
     <p class="pd-guest-bar meta" data-pd-guest-bar hidden>
       <button type="button" class="hoverable" data-pd-guest-edit aria-haspopup="dialog">Cambiar nombre o avatar</button>
       <span aria-hidden="true">·</span>
       <a class="hoverable" href={cardHref}>Sacar mi tarjeta</a>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="hoverable" data-pd-find-open aria-haspopup="dialog">Ya tengo tarjeta</button>
     </p>
   </section>
 
@@ -256,6 +259,25 @@ const cardHref = localePath("es", "/lealtad/");
       </div>
     </div>
   </div>
+  <!-- Drawer "Abrir mi tarjeta" (2026-12-29): la tarjeta vive en el navegador donde se sacó; si la cámara abre
+       otro (Safari en vez de Chrome), aquí se recupera con el correo, sin salir de /pedir/. -->
+  <div class="pd-sheet pd-fdsheet" data-pd-fdsheet role="dialog" aria-modal="true" aria-labelledby="pd-fd-title" hidden>
+    <div class="pd-sheet-backdrop" data-pd-fdclose></div>
+    <form class="pd-sheet-panel" data-pd-fdform novalidate>
+      <div class="pd-sheet-head">
+        <span class="meta" id="pd-fd-title">Abrir mi tarjeta</span>
+        <button type="button" class="pd-sheet-x hoverable" data-pd-fdclose aria-label="Cerrar">×</button>
+      </div>
+      <h2 class="pd-g-title">Escribe el correo de tu tarjeta.</h2>
+      <p class="pd-fd-why">Si la sacaste en otro navegador (Chrome o Safari), aquí la abres. Tus sellos y tus vuelos siguen igual.</p>
+      <label class="pd-g-field">
+        <span class="meta">Correo</span>
+        <input type="email" data-pd-fdemail inputmode="email" autocomplete="email" enterkeyhint="go" placeholder="tu@correo.com" required />
+      </label>
+      <p class="pd-g-error" data-pd-fderror role="alert" hidden></p>
+      <button type="submit" class="btn hoverable pd-sheet-send">Abrir mi tarjeta <ArrowIcon dir="right" /></button>
+    </form>
+  </div>
   <p class="pd-error" data-pd-error role="alert" hidden></p>
 
   <!-- Confirmación: número del pedido y su estado -->
@@ -302,6 +324,8 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-none-ctas{display:flex;flex-direction:column;align-items:center;gap:12px}
   .pd-none-ctas[hidden],.pd-guest-bar[hidden],.pd-done-card[hidden]{display:none}
   .pd-card-link{color:#000;font-size:15px;text-decoration:underline;text-underline-offset:4px}
+  .pd-find-link{padding:0;border:0;background:none;color:#555;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  .pd-fd-why{margin:-6px 0 16px;color:#555;font-size:15px;line-height:1.4}
   .pd-guest-bar{display:flex;gap:10px;align-items:center;margin-top:14px}
   .pd-guest-bar button,.pd-guest-bar a{padding:0;border:0;background:none;color:#000;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .pd-g-title{margin:4px 0 16px;font-size:24px;letter-spacing:-.04em;line-height:1.05}
@@ -638,12 +662,26 @@ const cardHref = localePath("es", "/lealtad/");
       if (r?.ok) { try { localStorage.removeItem(GUEST_KEY); } catch {} track("guest_linked", { orders: r.linked ?? 0 }); }
     }
 
+    // Volver a revisar la tarjeta al regresar a esta pestaña (o con "atrás", o si otra pestaña la cambió):
+    // si la abrieron en /lealtad/ o con su correo, se ve su avatar sin recargar.
+    let seenId = "";
+    const identity = () => `${cardToken() ?? ""}|${readGuest()?.token ?? ""}|${JSON.stringify(readPeep())}`;
+    const recheck = () => {
+      if (document.visibilityState !== "visible" || identity() === seenId) return;
+      if (!$("[data-pd-done]").hidden) return; // no interrumpir la confirmación de un pedido
+      loadMember();
+    };
+    addEventListener("storage", (e) => { if (!e.key || e.key.startsWith("lattitude-")) recheck(); });
+    addEventListener("pageshow", (e) => { if (e.persisted) recheck(); });
+    document.addEventListener("visibilitychange", recheck);
+
     async function loadMember() {
       // Solo para probar en local: /pedir/?tarjeta=dev entra con la tarjeta de prueba (Ana).
       if (location.hostname === "localhost" && new URLSearchParams(location.search).get("tarjeta") === "dev") {
         try { localStorage.setItem("lattitude-card", "dev"); } catch {}
       }
       const token = cardToken();
+      seenId = identity();
       if (!token) return showGuestOrNone();
       const P = await import("../scripts/peeps");
       if (token === "dev" && location.hostname === "localhost") {
@@ -764,10 +802,62 @@ const cardHref = localePath("es", "/lealtad/");
     $$("[data-pd-close]").forEach((b) => b.addEventListener("click", closeSheet));
     addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (!$("[data-pd-msheet]").hidden) closeMods();
+      if (!$("[data-pd-fdsheet]").hidden) closeFind();
+      else if (!$("[data-pd-msheet]").hidden) closeMods();
       else if (!$("[data-pd-gsheet]").hidden) closeGuest();
       else if (!$("[data-pd-fsheet]").hidden) closeFlights();
       else closeSheet();
+    });
+
+    // --- Drawer "Abrir mi tarjeta": recuperarla con el correo (mismo /buscar de Lomu que /lealtad/) sin salir de aquí
+    const fdsheet = $("[data-pd-fdsheet]");
+    let fdFocus: HTMLElement | null = null;
+    function openFind(source: string) {
+      if (!sheet.hidden) closeSheet();
+      $("[data-pd-fderror]").hidden = true;
+      $("[data-pd-error]").hidden = true;
+      fdFocus = document.activeElement as HTMLElement;
+      fdsheet.hidden = false;
+      lockScroll();
+      $<HTMLInputElement>("[data-pd-fdemail]").focus({ preventScroll: true });
+      track("card_find_opened", { source });
+    }
+    function closeFind() {
+      if (fdsheet.hidden) return;
+      fdsheet.hidden = true;
+      unlockScroll();
+      fdFocus?.focus({ preventScroll: true });
+    }
+    $$<HTMLElement>("[data-pd-find-open]").forEach((b) => b.addEventListener("click", () => openFind(member.dataset.state ?? "")));
+    $$("[data-pd-fdclose]").forEach((b) => b.addEventListener("click", closeFind));
+    $("[data-pd-fdemail]").addEventListener("input", () => ($("[data-pd-fderror]").hidden = true));
+    $<HTMLFormElement>("[data-pd-fdform]").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = $<HTMLInputElement>("[data-pd-fdemail]"), err = $("[data-pd-fderror]");
+      const btn = $<HTMLButtonElement>("[data-pd-fdform] button[type=submit]");
+      const email = input.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Revisa tu correo: parece que le falta algo."; err.hidden = false; return; }
+      btn.disabled = true;
+      const r = await fetch(`${API}/buscar`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, lang: "es" }),
+      }).then(async (x) => ({ status: x.status, ...((await x.json().catch(() => ({}))) as { ok?: boolean; error?: string; card?: { token?: string } }) }))
+        .catch(() => ({ status: 0, ok: false, error: undefined, card: undefined }));
+      btn.disabled = false;
+      const token = r.ok ? r.card?.token : undefined;
+      if (!token) {
+        err.textContent = r.status === 0 ? "No hay conexión. Intenta otra vez o pide en barra."
+          : r.error ?? "No encontramos una tarjeta con ese correo. Revisa que sea el mismo con el que la sacaste.";
+        err.hidden = false;
+        track("card_find_failed", { status: r.status });
+        return;
+      }
+      // Igual que /lealtad/: en localStorage y en la cookie que pone el servidor (Safari borra localStorage a los 7 días).
+      try { localStorage.setItem("lattitude-card", token); } catch {}
+      await fetch("/api/card-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) }).catch(() => {});
+      closeFind();
+      track("card_found", { source: "pedir" });
+      await loadMember();
+      showError("Listo: ya estás con tu tarjeta.", true);
     });
 
     // --- Drawer "Pedir como invitado"
