@@ -844,7 +844,8 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
       fdFocus = document.activeElement as HTMLElement;
       fdsheet.hidden = false;
       lockScroll();
-      $<HTMLInputElement>("[data-pd-fdemail]").focus({ preventScroll: true });
+      // Sin enfocar el correo: el teclado solo sale cuando lo tocan (el foco va a la × para el lector de pantalla)
+      $<HTMLButtonElement>("[data-pd-fdsheet] .pd-sheet-x").focus({ preventScroll: true });
       track("card_find_opened", { source });
     }
     function closeFind() {
