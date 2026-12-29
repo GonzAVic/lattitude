@@ -21,7 +21,13 @@ const cardHref = localePath("es", "/lealtad/");
 <div class="pd" data-pd data-api={apiBase} data-max={MAX_ITEMS}>
   <!-- Hero: quién pide (avatar y nombre de la tarjeta de lealtad de este celular) -->
   <section class="founders-hero menu-hero pd-hero pd-member" data-pd-member data-state="loading" aria-live="polite">
-    <div class="pd-avatar" data-pd-avatar aria-hidden="true"></div>
+    <div class="pd-avatar-wrap">
+      <div class="pd-avatar" data-pd-avatar aria-hidden="true"></div>
+      <!-- Invitado: lápiz sobre el avatar para cambiar nombre o avatar -->
+      <button type="button" class="pd-avatar-edit hoverable" data-pd-guest-edit aria-haspopup="dialog" aria-label="Cambiar nombre o avatar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></svg>
+      </button>
+    </div>
     <div class="meta muted" data-pd-member-label>Pedir / Buscando tu tarjeta</div>
     <h1 data-pd-member-name>Un momento…</h1>
     <p data-pd-member-note hidden></p>
@@ -33,13 +39,10 @@ const cardHref = localePath("es", "/lealtad/");
       <a class="pd-card-link hoverable" href={cardHref}>¿Quieres sellos? Saca tu tarjeta</a>
       <button type="button" class="pd-find-link hoverable" data-pd-find-open aria-haspopup="dialog">¿Ya tienes tarjeta? Ábrela con tu correo</button>
     </div>
-    <p class="pd-guest-bar meta" data-pd-guest-bar hidden>
-      <button type="button" class="hoverable" data-pd-guest-edit aria-haspopup="dialog">Cambiar nombre o avatar</button>
-      <span aria-hidden="true">·</span>
-      <a class="hoverable" href={cardHref}>Sacar mi tarjeta</a>
-      <span aria-hidden="true">·</span>
-      <button type="button" class="hoverable" data-pd-find-open aria-haspopup="dialog">Ya tengo tarjeta</button>
-    </p>
+    <div class="pd-guest-bar" data-pd-guest-bar hidden>
+      <a class="pd-add hoverable" href={cardHref}>Sacar mi tarjeta</a>
+      <button type="button" class="pd-add hoverable" data-pd-find-open aria-haspopup="dialog">Ya tengo tarjeta</button>
+    </div>
   </section>
 
   <!-- Tabs del menú: siempre visibles arriba (sticky) -->
@@ -326,8 +329,15 @@ const cardHref = localePath("es", "/lealtad/");
   .pd-card-link{color:#000;font-size:15px;text-decoration:underline;text-underline-offset:4px}
   .pd-find-link{padding:0;border:0;background:none;color:#555;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
   .pd-fd-why{margin:-6px 0 16px;color:#555;font-size:15px;line-height:1.4}
-  .pd-guest-bar{display:flex;gap:10px;align-items:center;margin-top:14px}
-  .pd-guest-bar button,.pd-guest-bar a{padding:0;border:0;background:none;color:#000;font:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  /* Tamaño explícito: el texto del hero (.pd-hero p) es grande y los links lo heredaban */
+  /* Invitado: dos botones como los "Agregar +" del menú (2026-12-29) */
+  .pd-guest-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+  .pd-guest-bar .pd-add{text-decoration:none;white-space:nowrap}
+  .pd-avatar-wrap{position:relative}
+  .pd-avatar-edit{position:absolute;right:-4px;bottom:12px;display:grid;place-items:center;width:40px;height:40px;border:1.5px solid #000;border-radius:50%;background:#fff;color:#000;cursor:pointer}
+  .pd-avatar-edit[hidden]{display:none}
+  .pd-avatar-edit:hover{background:#000;color:#fff}
+  .pd-avatar-edit svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .pd-g-title{margin:4px 0 16px;font-size:24px;letter-spacing:-.04em;line-height:1.05}
   .pd-g-field{display:block}
   .pd-g-field input{display:block;width:100%;margin-top:6px;padding:12px 14px;border:1px solid #000;border-radius:0;font:inherit;font-size:16px}
@@ -598,6 +608,7 @@ const cardHref = localePath("es", "/lealtad/");
       note.hidden = true; cta.hidden = true;
       $("[data-pd-none-ctas]").hidden = state !== "none";
       $("[data-pd-guest-bar]").hidden = state !== "guest";
+      $("[data-pd-guest-edit]").hidden = state !== "guest";
       mode = state === "ok" || state === "offline" ? "card" : state === "guest" ? "guest" : null;
       if (state === "guest" && card) {
         label.textContent = "Pedir / Invitado";
@@ -1267,7 +1278,7 @@ const cardHref = localePath("es", "/lealtad/");
       $("[data-pd-flights]").hidden = false;
       // Hero: dónde está y la entrada al mapa (abre el drawer)
       const teaser = $<HTMLAnchorElement>("[data-pd-trip]");
-      teaser.textContent = last ? `Estás en ${last.to.city} · Ver mis vuelos` : "Tu primer vuelo sale de Mérida · Cómo funciona";
+      teaser.textContent = last ? `Estás en ${last.to.city} · Ver mis vuelos` : "Tu primer vuelo sale de Mérida →";
       teaser.hidden = false;
       setAll("[data-pd-f-now]", last ? `Estás en ${last.to.city}, ${last.to.country}.` : "Tu primer vuelo sale de Mérida.");
       // El juego en una frase, para quien no lo conoce (no lo hagas pensar)

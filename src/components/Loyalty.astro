@@ -1918,3 +1918,8 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     if (g?.name && input && !input.value) { input.value = g.name; input.dispatchEvent(new Event("input", { bubbles: true })); }
   } catch {}
 </script>
+
+<style>
+  /* El botón flotante "Califícanos en Google" tapaba "Ya tengo tarjeta" (2026-12-29); la tarjeta ya pide la reseña. */
+  :global(.review-fab){display:none !important}
+</style>
