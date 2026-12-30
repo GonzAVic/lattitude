@@ -812,12 +812,14 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       showError(form, null);
       const btn = $<HTMLButtonElement>(".lt-submit", form)!;
       btn.disabled = true;
-      const avatar = await currentAvatar(name);
+      // Si el archivo del avatar no carga (p. ej. la página quedó abierta desde antes de un deploy),
+      // se registra sin avatar: la tarjeta dibuja el de su nombre. Antes esto dejaba el botón muerto.
+      let avatar: Avatar | undefined;
+      try { avatar = await currentAvatar(name); } catch { avatar = savedPeep() ?? undefined; track("loyalty_avatar_load_failed"); }
       const r = await api("registro", {
         method: "POST",
         body: { name, phone, email, birthday: String(fd.get("birthday") ?? ""), consent: true, website: String(fd.get("website") ?? ""), avatar },
-      });
-      btn.disabled = false;
+      }).finally(() => { btn.disabled = false; });
       if (!r.ok || !r.card) return failSignup(r.status ? `api_${r.status}` : "network", r.error ?? T.errorGeneric);
       setToken(r.card.token);
       showMember(r.card); // identifies the member (analytics) before the event below

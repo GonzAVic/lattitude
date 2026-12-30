@@ -3,7 +3,7 @@
 // así un precio cambia en un solo lugar (src/i18n/content.ts).
 import { menuSections } from "../i18n/content";
 import { sameSecret, type D1Database } from "./longitude-server";
-import { OPTIONS } from "../scripts/peeps";
+import { OPTIONS, stateFromSeed } from "../scripts/peeps";
 
 export type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
 // sel = opciones elegidas (src/lib/modificadores.ts); mods = cómo se leen ("Frío", "Leche avena", "+Shot extra").
@@ -63,7 +63,9 @@ export async function verifyCard(env: PedidosEnv, token: string): Promise<Member
   const card = data?.ok ? data.card : null;
   if (!card?.code || !card.name) return null;
   // savedAvatar es el que eligió el cliente; avatar puede ser la cara de festejo temporal.
-  const avatar = cleanAvatar(card.savedAvatar) ?? cleanAvatar(card.avatar);
+  // Sin avatar guardado (tarjetas viejas que nunca lo cambiaron): el que /lealtad dibuja con su nombre.
+  // Misma semilla exacta que /lealtad (card.name tal cual), para que salga la misma cara.
+  const avatar = cleanAvatar(card.savedAvatar) ?? cleanAvatar(card.avatar) ?? cleanAvatar(stateFromSeed(String(card.name)));
   if (!avatar) return "no_avatar";
   return { code: String(card.code).slice(0, 40), name: String(card.name).trim().slice(0, 40), avatar };
 }

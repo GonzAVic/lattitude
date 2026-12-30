@@ -37,11 +37,11 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
     <!-- Sin tarjeta: pedir como invitado (nombre y avatar, guardados en este celular) o sacar la tarjeta -->
     <div class="pd-none-ctas" data-pd-none-ctas hidden>
       <button type="button" class="btn hoverable" data-pd-guest-open aria-haspopup="dialog">Pedir con mi nombre <ArrowIcon dir="right" /></button>
-      <a class="pd-card-link hoverable" href={signupHref}>¿Quieres sellos? Saca tu tarjeta</a>
+      <a class="pd-card-link hoverable" href={signupHref} data-track="pedir_signup_clicked" data-track-source="hero">¿Quieres sellos? Saca tu tarjeta</a>
       <button type="button" class="pd-find-link hoverable" data-pd-find-open aria-haspopup="dialog">¿Ya tienes tarjeta? Ábrela con tu correo</button>
     </div>
     <div class="pd-guest-bar" data-pd-guest-bar hidden>
-      <a class="pd-add hoverable" href={signupHref}>Sacar mi tarjeta</a>
+      <a class="pd-add hoverable" href={signupHref} data-track="pedir_signup_clicked" data-track-source="guest_bar">Sacar mi tarjeta</a>
       <button type="button" class="pd-add hoverable" data-pd-find-open aria-haspopup="dialog">Ya tengo tarjeta</button>
     </div>
   </section>
@@ -288,7 +288,7 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
   <div class="pd-done" data-pd-done hidden>
     <div class="pd-done-inner">
       <!-- Regresar al menú: botón de ícono grande y fijo arriba (lo mismo que "Hacer otro pedido") -->
-      <button type="button" class="pd-done-back hoverable" data-pd-done-back aria-label="Regresar al menú">
+      <button type="button" class="pd-done-back hoverable" data-pd-done-back data-track="order_back_clicked" data-track-source="back" aria-label="Regresar al menú">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
       </button>
       <div class="meta muted">Pedido / En barra</div>
@@ -310,8 +310,8 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
       <button type="button" class="btn hoverable pd-share" data-pd-share hidden>Compartir mi vuelo <ArrowIcon dir="right" /></button>
       <button type="button" class="pd-done-more hoverable" data-pd-open-flights="done" data-pd-done-more aria-haspopup="dialog" hidden>Ver todos mis vuelos →</button>
       <ul class="pd-done-items" data-pd-done-items></ul>
-      <a class="pd-done-card hoverable" data-pd-done-card href={signupHref} hidden>Saca tu tarjeta: junta sellos y conserva tus vuelos →</a>
-      <button type="button" class="btn hoverable" data-pd-again>Hacer otro pedido <ArrowIcon dir="right" /></button>
+      <a class="pd-done-card hoverable" data-pd-done-card href={signupHref} data-track="pedir_signup_clicked" data-track-source="done" hidden>Saca tu tarjeta: junta sellos y conserva tus vuelos →</a>
+      <button type="button" class="btn hoverable" data-pd-again data-track="order_back_clicked" data-track-source="again">Hacer otro pedido <ArrowIcon dir="right" /></button>
     </div>
   </div>
 </div>
@@ -708,7 +708,8 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
         const data = (await res.json()) as { ok?: boolean; card?: Card };
         const card = data.ok ? data.card : null;
         if (!card) return showMember("offline");
-        const avatar = card.savedAvatar ?? card.avatar;
+        // Sin avatar guardado, el mismo que /lealtad dibuja con su nombre (el servidor hace lo mismo)
+        const avatar = card.savedAvatar ?? card.avatar ?? (card.name ? P.stateFromSeed(card.name) : null);
         if (!avatar) return showMember("no_avatar", card);
         await linkGuest(token);
         showMember("ok", card, P.bustSvg(avatar));
@@ -1163,7 +1164,7 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
           refresh();
           return;
         }
-        track("order_sent", { pieces: pieces(), source: "pedir" });
+        track("order_sent", { pieces: pieces(), source: "pedir", mode: mode ?? "guest" });
         done(data.number!, data.name ?? "", list, orderToken, data.flight ?? null);
       } catch {
         showError("No se pudo enviar. Revisa tu conexión o pide en barra.");
