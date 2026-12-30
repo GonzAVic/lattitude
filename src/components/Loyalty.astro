@@ -68,8 +68,9 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     })();
   </script>
   <div class="lt-hero-copy">
-    <div class="meta muted">{t.eyebrow}</div>
-    <h1>{t.heading}</h1>
+    <!-- With a card (2026-12-30): no eyebrow, and the heading becomes "Hola, {name}." -->
+    <div class="meta muted" data-lt-hero-eyebrow>{t.eyebrow}</div>
+    <h1 data-lt-hero-heading>{t.heading}</h1>
 
     <!-- Outside the card wrap: its container-type would otherwise anchor this fixed toast. -->
     <p class="lt-toast" role="status" aria-live="polite" data-lt-toast data-stamp={t.celebrate.stamp} data-full={t.celebrate.full} hidden></p>
@@ -178,13 +179,26 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       <a class="btn hoverable" href="#registro" data-lt-join-cta>{t.ctaJoin} <ArrowIcon dir="down" /></a>
       <a class="btn hoverable" href="#encontrar" data-lt-join-cta>{app.heroFind} <ArrowIcon dir="down" /></a>
       <a class="btn hoverable" href={localePath(lang, "/menu/")} data-lt-join-cta>{t.ctaMenu} <ArrowIcon dir="right" /></a>
-      <!-- Members only: same share as the member panel (Story image of their avatar). -->
-      <button class="btn hoverable" type="button" data-lt-hero-share hidden>{t.share.button} <ArrowIcon dir="up-right" /></button>
     </div>
     <!-- Members only (shown once their card loads): ask for a Google review. -->
     <div class="lt-review" data-lt-review hidden>
       <a data-track="review_clicked" data-track-source="loyalty_hero" class="btn hoverable" href={reviewHref} target="_blank" rel="noopener">{t.review.button} <ArrowIcon dir="up-right" /></a>
       <p>{t.review.text}</p>
+    </div>
+    <!-- Members only (2026-12-30, replaces the "Tu tarjeta / activa" panel under the hero):
+         edit the avatar (the editor moves into the slot) and sign out. -->
+    <div class="lt-member-tools" data-lt-member-tools hidden>
+      <!-- Both about the avatar: share it (Story image) and edit it. -->
+      <div class="lt-member-actions">
+        <button class="lt-chip hoverable" type="button" data-lt-share data-i18n={JSON.stringify(t.share)}>{t.share.button}</button>
+        <button class="lt-chip hoverable" type="button" data-lt-edit-avatar>{app.editAvatar}</button>
+      </div>
+      <p class="lt-note" data-lt-share-note role="status" hidden></p>
+      <div class="lt-member-avatar" data-lt-avatar-slot hidden>
+        <button class="btn hoverable" type="button" data-lt-save-avatar>{app.saveAvatar} <ArrowIcon dir="right" /></button>
+        <p class="lt-note" data-lt-avatar-note hidden></p>
+      </div>
+      <button class="lt-link hoverable" type="button" data-lt-signout>{app.notMe}</button>
     </div>
     <div class="coord-strip" aria-hidden="true">
       {t.micro.map((m) => <span>{m}</span>)}
@@ -284,24 +298,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       </div>
     </div>
 
-    <!-- Shown instead of the sign-up once this browser has a card. -->
-    <div class="lt-member" data-lt-member hidden>
-      <div class="meta muted eyebrow">{app.memberEyebrow}</div>
-      <h2 data-lt-member-heading></h2>
-      <p data-lt-member-body></p>
-      <div class="lt-member-actions">
-        <a class="btn hoverable" href="#" data-lt-show-code>{app.showCode} <ArrowIcon dir="up" /></a>
-        <!-- Hidden (2026-10-26): sharing lives in the hero button, which clicks this one. -->
-        <button class="lt-chip hoverable" type="button" data-lt-share data-i18n={JSON.stringify(t.share)} hidden>{t.share.button}</button>
-        <button class="lt-chip hoverable" type="button" data-lt-edit-avatar>{app.editAvatar}</button>
-      </div>
-      <p class="lt-note" data-lt-share-note role="status" hidden></p>
-      <div class="lt-member-avatar" data-lt-avatar-slot hidden>
-        <button class="btn hoverable" type="button" data-lt-save-avatar>{app.saveAvatar} <ArrowIcon dir="right" /></button>
-        <p class="lt-note" data-lt-avatar-note hidden></p>
-      </div>
-      <button class="lt-link hoverable" type="button" data-lt-signout>{app.notMe}</button>
-    </div>
 
     <div class="lt-signup-side" data-lt-signup>
     <!-- Two ways in, side by side: create a card or find yours. Switches in place (no reload). -->
@@ -730,14 +726,12 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       paintLevel(card.level);
       member = card;
 
-      $("[data-lt-intro]")!.hidden = true;
-      $("[data-lt-signup]")!.hidden = true;
-      $("[data-lt-member]")!.hidden = false;
+      // With a card the sign-up section goes away; the hero greets them and holds their tools.
+      $("#registro")!.hidden = true;
       $$("[data-lt-join-cta]").forEach((el) => el.setAttribute("hidden", ""));
-      $("[data-lt-member-heading]")!.textContent = fill(T.memberHeading, { name: card.name.split(" ")[0] ?? card.name });
-      $("[data-lt-member-body]")!.textContent = card.rewardReady
-        ? T.memberReady
-        : `${T.memberBody} ${fill(T.memberProgress, { stamps: card.stamps, total: card.stampsRequired })}.`;
+      $("[data-lt-hero-eyebrow]")!.hidden = true;
+      $("[data-lt-hero-heading]")!.textContent = fill(T.memberHeading, { name: card.name.split(" ")[0] ?? card.name });
+      $("[data-lt-member-tools]")!.hidden = false;
       // Hook (2026-10-20): lets the stamp-celebration script react to every painted card.
       root.dispatchEvent(new CustomEvent("lt:card", { detail: card }));
     }
@@ -837,12 +831,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       if (r.ok) track("avatar_saved");
       note.hidden = false;
       if (r.ok && r.card) paintAvatar(r.card);
-    });
-    $("[data-lt-show-code]")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      root.scrollIntoView({ behavior: "smooth" });
-      const flip = $(".lt-flip");
-      if (flip && !flip.classList.contains("is-flipped")) $<HTMLButtonElement>(".lt-flip-btn")?.click();
     });
 
     // --- Start: a saved card is loaded fresh from Lomu ---------------------------
@@ -1172,13 +1160,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
   reviewHost?.addEventListener("lt:card", () => {
     const box = reviewHost.querySelector<HTMLElement>("[data-lt-review]");
     if (box) box.hidden = false;
-    const share = reviewHost.querySelector<HTMLElement>("[data-lt-hero-share]");
-    if (share) share.hidden = false;
-  });
-  // "Compartir mi avatar" in the hero: runs the member panel's share (synchronously, so the
-  // tap still counts as the user gesture iOS needs to open the share sheet).
-  reviewHost?.querySelector("[data-lt-hero-share]")?.addEventListener("click", () => {
-    document.querySelector<HTMLButtonElement>("[data-lt-share]")?.click();
   });
 </script>
 

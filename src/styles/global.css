@@ -932,8 +932,11 @@ footer{background:var(--dark);color:#fff;padding:clamp(80px,9vw,130px) var(--pad
 }
 .lt-seg-btn[aria-selected="true"]{background:#000;color:#fff}
 .lt-seg-btn:focus-visible{outline:2px solid #000;outline-offset:3px}
-.lt-member{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
-.lt-member-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lt-member-tools{display:flex;flex-direction:column;gap:16px;align-items:center;margin:28px auto 0;max-width:520px}
+.lt-member-tools[hidden]{display:none}
+.lt-signup[hidden]{display:none}
+.lt-member-tools .lt-member-avatar{text-align:left}
+.lt-member-tools .lt-member-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .lt-member-avatar{display:flex;flex-direction:column;gap:16px;width:100%;min-width:0}
 /* Add to Home Screen invitation (members, phone only) */
 .lt-link{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:14px;color:var(--secondary);text-decoration:underline;text-underline-offset:3px}
