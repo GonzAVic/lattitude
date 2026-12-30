@@ -11,8 +11,8 @@
 //   429 { error: "pending" | "rate" }   (límites por tarjeta)   · "busy_guests" (límite de todos los invitados)
 //
 // GET ?order=<token>  →  { status, number }  para que la página muestre "en barra" / "impreso"
-import { json, sameOrigin } from "../../../src/lib/longitude-server";
-import { nowMerida } from "../../../src/lib/longitude-rules";
+import { json, sameOrigin } from "../../../src/lib/server";
+import { nowMerida } from "../../../src/lib/merida";
 import {
   MAX_ITEMS, MAX_PENDING_PER_CARD, PER_CARD_PER_HOUR, GUEST_PENDING_MAX, GUEST_PER_10MIN,
   cardFromRequest, findItem, guestFromBody, validOrderToken, verifyCard, type Member, type OrderItem, type PedidosCtx,

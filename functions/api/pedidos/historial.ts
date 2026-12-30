@@ -3,8 +3,8 @@
 // La tarjeta se revisa con Lomu: cada quien ve solo sus pedidos (por su código de tarjeta).
 // `available` dice si ese producto sigue en el menú, para "Pedir lo mismo".
 // flights: [{ day, from, to }] — un vuelo por día de pedidos, del primero al último, para el mapa "Tus vuelos".
-import { json, sameOrigin } from "../../../src/lib/longitude-server";
-import { TZ } from "../../../src/lib/longitude-rules";
+import { json, sameOrigin } from "../../../src/lib/server";
+import { TZ } from "../../../src/lib/merida";
 import { HISTORY, cardFromRequest, findItem, guestCode, validGuestToken, verifyCard, type OrderItem, type PedidosCtx } from "../../../src/lib/pedidos";
 import { airport } from "../../../src/lib/aeropuertos";
 

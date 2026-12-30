@@ -1,7 +1,7 @@
 // Impresora de barra (2026-12-18). POST /api/impresora/resultado — solo la Raspberry Pi.
 // { id, ok: true }            el ticket salió
 // { id, ok: false, error }    no salió (sin papel, desconectada…): queda "failed" con el error
-import { json } from "../../../src/lib/longitude-server";
+import { json } from "../../../src/lib/server";
 import { printerAuthorized, type PedidosCtx } from "../../../src/lib/pedidos";
 
 export async function onRequestPost({ request, env }: PedidosCtx) {

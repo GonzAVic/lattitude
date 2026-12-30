@@ -2,7 +2,7 @@
 // functions/api/pedidos y functions/api/impresora. El catálogo sale del mismo menú que /menu/,
 // así un precio cambia en un solo lugar (src/i18n/content.ts).
 import { menuSections } from "../i18n/content";
-import { sameSecret, type D1Database } from "./longitude-server";
+import { sameSecret, type D1Database } from "./server";
 import { OPTIONS, stateFromSeed } from "../scripts/peeps";
 
 export type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };

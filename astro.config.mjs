@@ -20,7 +20,7 @@ export default defineConfig({
     '/es': '/',
     '/es/about': '/about',
     '/es/letsride': '/letsride',
-    // Longitude hidden (2026-12-02): pages renamed to _longitude.astro; rename back and drop these to reopen.
+    // Longitude removed (2026-12-30, see docs/longitude.md): old links go home.
     '/longitude': '/',
     '/en/longitude': '/en/',
   },
@@ -29,7 +29,7 @@ export default defineConfig({
       // Internal design reference, local-only design previews and unlisted promo pages — never in the sitemap.
       filter: (page) =>
         !page.includes('/ui-design') && !page.includes('/design-assets') && !page.includes('/vatten/consulta') &&
-        !page.includes('/lealtad') && !page.includes('/longitude/tienda') && !page.includes('/pedir') && !page.includes('/salidas'),
+        !page.includes('/lealtad') && !page.includes('/pedir') && !page.includes('/salidas'),
     }),
   ],
 });

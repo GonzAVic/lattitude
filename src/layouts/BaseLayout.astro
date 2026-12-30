@@ -24,7 +24,7 @@ const { lang, title, description, path = "/", noindex = false, singleLocale = fa
 // Analytics: one stable page type per page (Mixpanel `page_type` super property).
 const PAGE_TYPES: Record<string, string> = {
   "/": "home", "/menu/": "menu", "/lealtad/": "loyalty", "/about/": "about", "/communities/": "communities", "/eventos/": "events",
-  "/letsride": "partner_letsride", "/longitude": "longitude", "/vatten": "partner_vatten", "/vatten/consulta/": "vatten_promo", "/ui-design": "internal",
+  "/letsride": "partner_letsride", "/vatten": "partner_vatten", "/vatten/consulta/": "vatten_promo", "/ui-design": "internal",
 };
 const pageType = pageTypeProp ?? PAGE_TYPES[path] ?? "other";
 const t = site[lang];
@@ -150,8 +150,6 @@ const jsonLd = {
       gtag("config", "G-YG6EXXY9SV");
     </script>
 
-    <!-- Umami analytics -->
-    <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id="ba6b1d59-7459-446e-bb5d-b8cf8e0716ee"></script>
 
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content={pageDescription} />

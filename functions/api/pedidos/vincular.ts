@@ -4,7 +4,7 @@
 // Solo si la tarjeta todavía no tiene pedidos: así nunca se mezclan dos recorridos distintos.
 //   200 { ok, linked }   linked = pedidos que pasaron a la tarjeta (0 si no había o la tarjeta ya tenía)
 //   401 { error: "card" }
-import { json, sameOrigin } from "../../../src/lib/longitude-server";
+import { json, sameOrigin } from "../../../src/lib/server";
 import { cardFromRequest, guestCode, validGuestToken, verifyCard, type PedidosCtx } from "../../../src/lib/pedidos";
 
 export async function onRequestPost({ request, env }: PedidosCtx) {

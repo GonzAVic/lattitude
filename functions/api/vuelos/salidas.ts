@@ -2,8 +2,8 @@
 // →  { today, legs: [{ id, number, day, time, from, to }] }   del más nuevo al más viejo, últimos 7 días.
 // Un vuelo por tarjeta y día (el primer pedido del día, como en "Tus vuelos"). Sin nombres ni tarjetas:
 // la pantalla es pública, solo muestra rutas.
-import { json } from "../../../src/lib/longitude-server";
-import { TZ } from "../../../src/lib/longitude-rules";
+import { json } from "../../../src/lib/server";
+import { TZ } from "../../../src/lib/merida";
 import type { PedidosCtx } from "../../../src/lib/pedidos";
 import { airport } from "../../../src/lib/aeropuertos";
 

@@ -1,6 +1,5 @@
 ---
-// Floating "rate us on Google" pill, bottom-right on every page (hidden on Longitude,
-// whose mobile order bar sits in that spot, and on internal pages).
+// Floating "rate us on Google" pill, bottom-right on every page (hidden on internal pages).
 import type { Locale } from "../i18n/content";
 
 interface Props {
@@ -69,7 +68,6 @@ const reviewURL = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       font-size: 11px;
     }
   }
-  :global(html[data-page-type="longitude"]) .review-fab,
   :global(html[data-page-type="internal"]) .review-fab {
     display: none;
   }

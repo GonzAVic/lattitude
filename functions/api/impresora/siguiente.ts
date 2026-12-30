@@ -5,8 +5,8 @@
 // Nunca se imprime dos veces solo: un pedido que quedó "printing" sin respuesta (la Pi se
 // reinició o perdió WiFi justo al imprimir) pasa a "failed" y se reimprime a mano.
 // Un pedido que esperó más de EXPIRE_MIN sin imprimirse (la Pi estaba apagada) también pasa a "failed".
-import { json } from "../../../src/lib/longitude-server";
-import { TZ } from "../../../src/lib/longitude-rules";
+import { json } from "../../../src/lib/server";
+import { TZ } from "../../../src/lib/merida";
 import { EXPIRE_MIN, PRINT_LEASE_MIN, printerAuthorized, type Avatar, type OrderItem, type PedidosCtx } from "../../../src/lib/pedidos";
 import { bustSvg } from "../../../src/scripts/peeps";
 import { airport } from "../../../src/lib/aeropuertos";

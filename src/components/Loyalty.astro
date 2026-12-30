@@ -34,9 +34,7 @@ const bust = bustSvg(peep);
 // the Lomu portal). This page only talks to its API. PUBLIC_LOMU_API overrides
 // the base URL and PUBLIC_LOMU_SLUG the business, for local testing.
 const app = t.app;
-const hs = t.homescreen;
 // Steps per browser; "{share}" is drawn as the iOS share glyph.
-const hsSteps = { ios: hs.iosSteps, "ios-chrome": hs.iosChromeSteps, android: hs.androidSteps };
 const LOMU_API = (import.meta.env.PUBLIC_LOMU_API ?? "https://lomustudio.com").replace(/\/$/, "");
 const LOMU_SLUG = import.meta.env.PUBLIC_LOMU_SLUG ?? "lattitude-coffee";
 const apiBase = `${LOMU_API}/api/lealtad/${LOMU_SLUG}`;
@@ -298,37 +296,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
         <button class="lt-chip hoverable" type="button" data-lt-edit-avatar>{app.editAvatar}</button>
       </div>
       <p class="lt-note" data-lt-share-note role="status" hidden></p>
-      <!-- Add to Home Screen (2026-11-05): painted by the script below for members on a phone who
-           haven't added it yet; "Don't show again" hides it for good. Preview: ?a2hs=ios|ios-chrome|android -->
-      <aside class="lt-a2hs" data-lt-a2hs hidden>
-        <div class="lt-a2hs-head">
-          <span class="lt-a2hs-icon" aria-hidden="true"><img src="/lealtad/icon-192.png" alt="" width="52" height="52" /><small>{hs.appName}</small></span>
-          <div>
-            <div class="meta muted">{hs.eyebrow}</div>
-            <strong>{hs.title}</strong>
-            <p>{hs.body}</p>
-          </div>
-        </div>
-        {Object.entries(hsSteps).map(([k, steps]) => (
-          <ol class="lt-a2hs-steps" data-a2hs-steps={k} hidden>
-            {steps.map((step) => {
-              const [before, after] = step.split("{share}");
-              return (
-                <li><span>
-                  {before}
-                  {after !== undefined && (
-                    <svg class="lt-a2hs-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5v10h14V11h-1" /></svg>
-                  )}
-                  {after}
-                </span></li>
-              );
-            })}
-          </ol>
-        ))}
-        <button class="btn hoverable" type="button" data-a2hs-install hidden>{hs.install} <ArrowIcon dir="right" /></button>
-        <p class="lt-note" data-a2hs-done hidden>{hs.done}</p>
-        <button class="lt-link hoverable" type="button" data-a2hs-dismiss>{hs.dismiss}</button>
-      </aside>
       <div class="lt-member-avatar" data-lt-avatar-slot hidden>
         <button class="btn hoverable" type="button" data-lt-save-avatar>{app.saveAvatar} <ArrowIcon dir="right" /></button>
         <p class="lt-note" data-lt-avatar-note hidden></p>
@@ -771,7 +738,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       $("[data-lt-member-body]")!.textContent = card.rewardReady
         ? T.memberReady
         : `${T.memberBody} ${fill(T.memberProgress, { stamps: card.stamps, total: card.stampsRequired })}.`;
-      setupPush(card.token);
       // Hook (2026-10-20): lets the stamp-celebration script react to every painted card.
       root.dispatchEvent(new CustomEvent("lt:card", { detail: card }));
     }
@@ -878,72 +844,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       const flip = $(".lt-flip");
       if (flip && !flip.classList.contains("is-flipped")) $<HTMLButtonElement>(".lt-flip-btn")?.click();
     });
-
-    // --- Notifications (Web Push through Lomu; service worker on this domain) ---
-    function setupPush(token: string) {
-      // The "Avísame" button was removed from the member panel (2026-10-26): nothing to set up.
-      const btn = $<HTMLButtonElement>("[data-lt-push]");
-      const note = $("[data-lt-push-note]");
-      if (!btn || !note) return;
-      const say = (msg: string | null) => { note.textContent = msg ?? ""; note.hidden = !msg; };
-      const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-      if (!supported) { if (ios) say(T.pushUnsupported); return; }
-
-      const swUrl = `/lealtad/sw.js?api=${encodeURIComponent(API)}&t=${encodeURIComponent(token)}`;
-      const register = async () => {
-        const reg = await navigator.serviceWorker.register(swUrl, { scope: "/lealtad/" });
-        if (reg.active) return reg;
-        await new Promise<void>((ok) => {
-          const w = reg.installing ?? reg.waiting;
-          if (!w) return ok();
-          w.addEventListener("statechange", () => { if (w.state === "activated") ok(); });
-        });
-        return reg;
-      };
-      const keyBytes = (k: string) => {
-        const s = k.replace(/-/g, "+").replace(/_/g, "/");
-        const b = atob(s + "===".slice((s.length + 3) % 4));
-        return Uint8Array.from(b, (ch) => ch.charCodeAt(0));
-      };
-      const on = (sub: PushSubscription) => {
-        btn.textContent = `${T.pushOn} · ${T.pushOff}`;
-        btn.hidden = false;
-        btn.onclick = async () => {
-          const endpoint = sub.endpoint;
-          await sub.unsubscribe().catch(() => {});
-          await api("push/unsubscribe", { method: "POST", body: { endpoint }, token });
-          track("push_disabled");
-          off();
-        };
-      };
-      const off = () => {
-        btn.textContent = T.pushAsk;
-        btn.hidden = false;
-        btn.onclick = async () => {
-          const perm = await Notification.requestPermission();
-          if (perm !== "granted") { if (perm === "denied") say(T.pushDenied); return; }
-          try {
-            const prog = await fetch(`${API}/programa`).then((r) => r.json());
-            if (!prog.pushKey) return say(T.errorGeneric);
-            const reg = await register();
-            const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(prog.pushKey) }));
-            const r = await api("push/subscribe", { method: "POST", body: sub.toJSON(), token });
-            if (!r.ok) throw new Error("save");
-            say(null);
-            track("push_enabled");
-            on(sub);
-          } catch {
-            say(T.errorGeneric);
-          }
-        };
-      };
-      if (Notification.permission === "denied") { say(T.pushDenied); return; }
-      navigator.serviceWorker.getRegistration("/lealtad/").then(async (reg) => {
-        const sub = reg ? await reg.pushManager.getSubscription() : null;
-        sub ? on(sub) : off();
-      }).catch(off);
-    }
 
     // --- Start: a saved card is loaded fresh from Lomu ---------------------------
     const saved = getToken();
@@ -1106,8 +1006,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     window.addEventListener("focus", wake);
     window.addEventListener("online", wake);
     window.addEventListener("pageshow", (e) => { if ((e as PageTransitionEvent).persisted) wake(); });
-    // A push from Lomu while the page is open (see public/lealtad/sw.js) also triggers a check.
-    navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "lt:push" && active) refresh(); });
   }
 </script>
 
@@ -1839,74 +1737,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       if (newStamp && !morePacks) { await wait(3600); showAsk("visit_stamp"); }
       else if (first && !asked && new URLSearchParams(location.search).has("probar")) { asked = true; await wait(900); showAsk("url"); }
       if (first) startHints();
-    });
-  }
-</script>
-
-<script>
-  // Add to Home Screen (2026-11-05). Shown to members on a phone, in their own browser (in-app
-  // browsers like Instagram's can't add it), until they add it or tap "Don't show again".
-  // Opened from the icon the card stays signed in, and iOS doesn't wipe a home-screen app's data.
-  // Both answers are kept in a server-set cookie (functions/api/homescreen.ts) so Safari keeps them.
-  // Preview on any device: ?a2hs=ios | ios-chrome | android
-  import { track } from "../scripts/analytics";
-  const app = document.querySelector<HTMLElement>("[data-lt-app]");
-  const box = document.querySelector<HTMLElement>("[data-lt-a2hs]");
-  if (app && box) {
-    const ua = navigator.userAgent;
-    const preview = new URLSearchParams(location.search).get("a2hs");
-    const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
-    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|musical_ly/.test(ua);
-    const phone = matchMedia("(pointer: coarse)").matches;
-    const kind = preview ?? (ios ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? "ios-chrome" : "ios") : "android");
-    const answered = () => /(?:^|;\s*)lt_a2hs=/.test(document.cookie);
-    const remember = (state: "dismissed" | "added") =>
-      fetch("/api/homescreen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state }), keepalive: true }).catch(() => {});
-
-    // Android/Chrome offers its own install dialog; keep the event to open it from our button.
-    let installEvent: (Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }) | null = null;
-    const installBtn = box.querySelector<HTMLButtonElement>("[data-a2hs-install]")!;
-    const steps = box.querySelector<HTMLElement>(`[data-a2hs-steps="${kind}"]`);
-    const paint = () => {
-      const oneTap = !!installEvent && kind === "android";
-      installBtn.hidden = !oneTap;
-      if (steps) steps.hidden = oneTap;
-    };
-    addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      installEvent = e as typeof installEvent;
-      paint();
-    });
-
-    if (standalone) remember("added");
-    const eligible = !!preview || (phone && !standalone && !inApp && !answered());
-    let shown = false;
-    app.addEventListener("lt:card", () => {
-      if (!eligible || shown) return;
-      shown = true;
-      paint();
-      box.hidden = false;
-      track("loyalty_homescreen_shown", { platform: kind, is_one_tap: !!installEvent });
-    });
-
-    installBtn.addEventListener("click", async () => {
-      if (!installEvent) return;
-      installEvent.prompt();
-      const { outcome } = await installEvent.userChoice;
-      track("loyalty_homescreen_prompt", { outcome });
-      if (outcome === "accepted") installEvent = null;
-    });
-    addEventListener("appinstalled", () => {
-      remember("added");
-      track("loyalty_homescreen_added", { platform: kind });
-      box.querySelectorAll<HTMLElement>("ol, [data-a2hs-install], [data-a2hs-dismiss]").forEach((el) => (el.hidden = true));
-      box.querySelector<HTMLElement>("[data-a2hs-done]")!.hidden = false;
-    });
-    box.querySelector("[data-a2hs-dismiss]")!.addEventListener("click", () => {
-      remember("dismissed");
-      track("loyalty_homescreen_dismissed", { platform: kind });
-      box.hidden = true;
     });
   }
 </script>
