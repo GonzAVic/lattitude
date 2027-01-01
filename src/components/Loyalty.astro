@@ -1,5 +1,6 @@
 ---
 import ArrowIcon from "./ArrowIcon.astro";
+import Pasaporte from "./Pasaporte.astro";
 import { loyalty, localePath, type Locale } from "../i18n/content";
 import { sampleState, bustSvg } from "../scripts/peeps";
 
@@ -10,7 +11,6 @@ const { lang } = Astro.props;
 const t = loyalty[lang];
 const c = t.card;
 const f = t.signup;
-const al = t.album;
 
 // Visitors see the card as a PREVIEW (2026-10-23): empty stamps, "Tu nombre", no QR —
 // first-time visitors read the sample as their own card otherwise. A member's real card
@@ -99,7 +99,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
           <div class="lt-card-body">
             <div class="lt-card-left">
               <span class="lt-avatar" data-peep-bust data-cta={pv.avatarCta} set:html={bust} />
-              <span class="lt-mono lt-muted lt-level-name" data-lt-level-name>{pv.level}</span>
               <strong class="lt-holder" data-lt-holder>{pv.holder}</strong>
             </div>
 
@@ -166,8 +165,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
         </article>
       </div>
 
-      <!-- Members only: level and what's left for the next one (Lomu, 2026-10-21). -->
-      <p class="lt-level" data-lt-level hidden><span class="lt-level-line" data-lt-level-line></span></p>
 
       <button class="lt-flip-btn hoverable" type="button" aria-pressed="false" data-front={c.flipToBack} data-back={c.flipToFront}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7" /></svg>
@@ -204,84 +201,10 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       {t.micro.map((m) => <span>{m}</span>)}
     </div>
   </div>
-  <!-- Stamp album (Lomu, 2026-10-26). Nothing shows until Lomu sends card.album; then the
-       last stamp sits on the card's corner (script "album" below) and opens these. -->
-  <dialog class="lt-album" data-lt-album aria-labelledby="lt-album-title" data-i18n={JSON.stringify(al)} data-lang={lang}>
-    <div class="lt-album-inner">
-      <header class="lt-album-head">
-        <span class="lt-mono lt-muted" data-lt-album-eyebrow>{al.eyebrow}</span>
-        <button class="lt-album-x" type="button" data-lt-album-close aria-label={al.close}>×</button>
-      </header>
-      <h2 id="lt-album-title" class="lt-album-title" data-lt-album-title></h2>
-      <p class="lt-album-progress" data-lt-album-progress></p>
-      <p class="lt-album-tried-line" data-lt-album-tried-line hidden></p>
-      <p class="lt-album-note" data-lt-album-note role="status" aria-live="polite"></p>
-      <button class="lt-album-packs" type="button" data-lt-album-open hidden>
-        <span class="lt-album-packs-ico" aria-hidden="true"></span>
-        <span class="lt-album-packs-txt"><strong data-lt-album-packs></strong><span>{al.packsSub}</span></span>
-        <span class="lt-album-packs-go" aria-hidden="true">{al.packsGo}</span>
-      </button>
-      <div class="lt-album-next" data-lt-album-next hidden>
-        <span class="lt-mono" data-lt-album-next-label></span>
-        <div class="lt-album-bar" data-lt-album-bar aria-hidden="true"></div>
-      </div>
-      <ol class="lt-album-grid" data-lt-album-grid></ol>
-      <div class="lt-album-reward" data-lt-album-reward hidden>
-        <span class="lt-mono lt-muted">{al.reward}</span>
-        <strong data-lt-album-reward-text></strong>
-      </div>
-      <details class="lt-album-how">
-        <summary>{al.how}</summary>
-        <ol data-lt-album-how></ol>
-      </details>
-    </div>
-  </dialog>
-
-  <dialog class="lt-album-zoom" data-lt-album-zoom aria-labelledby="lt-album-zoom-title">
-    <button class="lt-album-x" type="button" data-lt-album-zoom-close aria-label={al.close}>×</button>
-    <div class="lt-album-zoom-art" data-lt-album-zoom-art></div>
-    <h3 id="lt-album-zoom-title" data-lt-album-zoom-title></h3>
-    <p data-lt-album-zoom-tagline></p>
-    <p class="lt-mono lt-album-zoom-coord" data-lt-album-zoom-coord hidden></p>
-    <button class="lt-album-tried" type="button" data-lt-album-tried aria-pressed="false" hidden><span data-lt-album-tried-label></span></button>
-    <p class="lt-album-tried-hint" data-lt-album-tried-hint role="status" aria-live="polite"></p>
-  </dialog>
-
-  <!-- "¿Qué pediste hoy?" (2026-10-27): asked when a visit stamp lands, with the owned, untried stamps. -->
-  <dialog class="lt-ask" data-lt-ask aria-labelledby="lt-ask-title">
-    <button class="lt-album-x" type="button" data-lt-ask-close aria-label={al.close}>×</button>
-    <span class="lt-mono lt-muted">{al.askEyebrow}</span>
-    <h2 id="lt-ask-title" data-lt-ask-title>{al.askTitle}</h2>
-    <p data-lt-ask-sub>{al.askSub}</p>
-    <ol class="lt-ask-grid" data-lt-ask-grid></ol>
-    <button class="lt-ask-skip" type="button" data-lt-ask-skip>{al.askSkip}</button>
-  </dialog>
-
-  <dialog class="lt-pack" data-lt-pack aria-labelledby="lt-pack-title">
-    <div class="lt-pack-stage">
-      <button class="lt-pack-x" type="button" data-lt-pack-close aria-label={al.close}>×</button>
-      <p class="lt-mono lt-pack-eyebrow" data-lt-pack-eyebrow>{al.pack}</p>
-      <h2 id="lt-pack-title" class="lt-pack-title" data-lt-pack-title>{al.tapPack}</h2>
-      <p class="lt-pack-sub" data-lt-pack-sub aria-live="polite"></p>
-      <button class="lt-pack-env" type="button" data-lt-pack-env aria-label={al.openPack}>
-        <svg viewBox="0 0 300 200" aria-hidden="true" class="lt-pack-env-body">
-          <rect x="4" y="4" width="292" height="192" rx="10" fill="#efe7d8" stroke="#0a0a0a" stroke-width="3" />
-          <path d="M4 196 L150 104 L296 196" fill="none" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="round" />
-        </svg>
-        <svg viewBox="0 0 300 120" aria-hidden="true" class="lt-pack-env-flap">
-          <path d="M4 4 L150 112 L296 4Z" fill="#e6dcc8" stroke="#0a0a0a" stroke-width="3" stroke-linejoin="round" />
-        </svg>
-        <span class="lt-pack-seal" aria-hidden="true">L°</span>
-      </button>
-      <div class="lt-pack-picks" data-lt-pack-picks></div>
-      <div class="lt-pack-chosen" data-lt-pack-chosen hidden></div>
-      <div class="lt-pack-actions">
-        <button class="btn inverse" type="button" data-lt-pack-flipall hidden>{al.flipAll}</button>
-        <button class="btn inverse" type="button" data-lt-pack-paste hidden>{al.paste}</button>
-      </div>
-    </div>
-  </dialog>
 </section>
+
+<!-- Pasaporte (2026-12-31): replaces the stamp album; opens from the card's corner. -->
+<Pasaporte />
 
 <section class="founder-section lt-signup" id="registro">
   <div class="lt-signup-grid">
@@ -604,13 +527,11 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 
     type Avatar = { head: string; face: string; facialHair: string | null; accessories: string | null };
-    type Level = { card: number; index: number; name: string; next: { name: string; cardsToGo: number } | null };
     // Lomu API (2026-10-21): `avatar` is what to draw (the member's own face, or the "lovingGrin1"
     // celebration face while mood === "reward"); `savedAvatar` is what they chose — the editor
     // starts from it, so the celebration face is never saved by accident.
     type Card = { token: string; name: string; code: string; stamps: number; stampsRequired: number; rewardReady: boolean; qr: string;
-      avatar: Avatar | null; savedAvatar?: Avatar | null; mood?: "happy" | "reward"; level?: Level | null;
-      album?: { ownedCount: number; triedCount?: number; complete: boolean; packs: unknown[] } | null };
+      avatar: Avatar | null; savedAvatar?: Avatar | null; mood?: "happy" | "reward"; };
     // The avatar editor (script above) keeps a customised avatar here; the card in
     // Lomu is the source of truth once the customer has one.
     const PEEP_KEY = "lattitude-peep";
@@ -693,14 +614,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       $$(".lt-hero .lt-avatar").forEach((el) => el.classList.toggle("lt-avatar-reward", card.mood === "reward"));
     }
 
-    function paintLevel(level: Level | null | undefined) {
-      const box = $("[data-lt-level]");
-      if (!level) { if (box) box.hidden = true; return; }
-      $$("[data-lt-level-name]").forEach((el) => (el.textContent = level.name));
-      $("[data-lt-level-line]")!.textContent = fill(T.levelLine, { name: level.name, card: level.card });
-      if (box) box.hidden = false;
-    }
-
     async function paintQr(card: Card) {
       // Lomu's own QR (the one its counter portal scans); without it, one made from the member code.
       const box = $("[data-lt-qr]");
@@ -723,7 +636,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       // The back shows the avatar and, under the name, the QR the counter scans.
       paintQr(card);
       paintAvatar(card);
-      paintLevel(card.level);
       member = card;
 
       // With a card the sign-up section goes away; the hero greets them and holds their tools.
@@ -852,15 +764,8 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       const r = await api("tarjeta", { token });
       if (!r.ok || !r.card) return;
       const changed = r.card.stamps !== member.stamps || r.card.rewardReady !== member.rewardReady || r.card.stampsRequired !== member.stampsRequired
-        || r.card.mood !== member.mood || r.card.level?.card !== member.level?.card || r.card.level?.name !== member.level?.name
-        || albumKey(r.card) !== albumKey(member);
+        || r.card.mood !== member.mood;
       if (changed) showMember(r.card);
-    });
-    // The album script (2026-10-26) hands over the card Lomu returns after opening a pack.
-    const albumKey = (c: Card) => (c.album ? `${c.album.ownedCount}/${c.album.packs?.length ?? 0}/${c.album.complete}/${c.album.triedCount ?? 0}` : "");
-    root.addEventListener("lt:set-card", (e) => {
-      const card = (e as CustomEvent<Card>).detail;
-      if (card?.code && getToken()) showMember(card);
     });
   }
 </script>
@@ -879,8 +784,8 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     track("loyalty_page_viewed", { is_member: hasCard, entry: location.hash === "#encontrar" ? "find_link" : internal ? "internal" : document.referrer ? "external" : "direct" });
 
     const SEEN_KEY = "lattitude-card-seen";
-    type Seen = { code: string; stamps: number; rewardReady: boolean; level?: string | null };
-    type CardLike = Seen & { stampsRequired: number; name: string; avatar: Record<string, string | null> | null; level?: { name: string; card: number } | null };
+    type Seen = { code: string; stamps: number; rewardReady: boolean };
+    type CardLike = Seen & { stampsRequired: number; name: string; avatar: Record<string, string | null> | null };
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const toast = app.querySelector<HTMLElement>("[data-lt-toast]");
     let active = false;
@@ -888,7 +793,7 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     let confetti: { addConfetti: (o?: object) => Promise<void> } | null = null;
 
     const readSeen = (): Seen | null => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "null"); } catch { return null; } };
-    const writeSeen = (c: CardLike) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify({ code: c.code, stamps: c.stamps, rewardReady: c.rewardReady, level: c.level?.name ?? null })); } catch {} };
+    const writeSeen = (c: CardLike) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify({ code: c.code, stamps: c.stamps, rewardReady: c.rewardReady })); } catch {} };
 
     // The peep on the front reacts to the stamp: surprise, then a big smile, then back to
     // the member's own face. It's an overlay on top of the avatar — the saved avatar never
@@ -958,13 +863,12 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
       const prev = tabSeen ?? readSeen();
       if (prev && prev.code === card.code) {
         const gained = card.stamps - prev.stamps;
-        const base = { stamps: card.stamps, stamps_required: card.stampsRequired, level: card.level?.name ?? null, card_number: card.level?.card ?? null, detected_on: detectedOn };
+        const base = { stamps: card.stamps, stamps_required: card.stampsRequired, detected_on: detectedOn };
         if (gained > 0) track("stamp_received", { ...base, stamps_gained: gained });
         if (card.rewardReady && !prev.rewardReady) track("reward_ready", base);
-        if (prev.level && card.level?.name && prev.level !== card.level.name) track("level_up", { from: prev.level, to: card.level.name, card_number: card.level.card, detected_on: detectedOn });
         if (gained > 0 || (card.rewardReady && !prev.rewardReady)) celebrate(card, Math.max(gained, 0));
       }
-      tabSeen = { code: card.code, stamps: card.stamps, rewardReady: card.rewardReady, level: card.level?.name ?? null };
+      tabSeen = { code: card.code, stamps: card.stamps, rewardReady: card.rewardReady };
       writeSeen(card);
       active = true;
       schedule();
@@ -1187,539 +1091,6 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
     pvHost.querySelectorAll<HTMLElement>("[data-lt-card-label]").forEach((el) => (el.textContent = el.dataset.active ?? el.textContent));
     pvHost.querySelector<HTMLElement>("[data-lt-preview-note]")?.setAttribute("hidden", "");
   }, { once: true });
-</script>
-
-<script>
-  // Stamp album (Lomu, 2026-10-26). Lomu decides everything (packs, options, which stamps
-  // exist); this script only draws card.album and posts the choice. Stamps are never spent.
-  // On the card there's ONE addition: the last stamp on the front's corner. No badge: its
-  // lifted corner says "touch me", it wiggles on the first visits, and unopened packs peek
-  // out from behind it.
-  import { track } from "../scripts/analytics";
-
-  // Pasaporte del menú (Lomu, 2026-10-27): owned stamps carry triedAt — the member's own
-  // "I tried this drink" mark, set and cleared with album/probada. Shown as a postmark.
-  type AlbumStamp = { id: string; title: string; corner?: string | null; footer?: string | null; tagline?: string | null; owned: boolean; svg: string;
-    category?: string | null; coord?: string | null; triedAt?: string | null };
-  type Album = {
-    collection: { id: string; name: string; kind: "permanent" | "season"; endsOn?: string | null; series?: string | null; reward?: string | null };
-    total: number; ownedCount: number; triedCount?: number; complete: boolean; every: number; nextPackIn: number | null;
-    packs: { id: string; options: string[] }[];
-    stamps: AlbumStamp[];
-    last: { id: string; title: string; svg: string } | null;
-    back: string;
-  };
-  type AlbumCard = { code: string; stamps?: number; album?: Album | null };
-
-  const host = document.querySelector<HTMLElement>("[data-lt-app]");
-  const sheet = document.querySelector<HTMLDialogElement>("[data-lt-album]");
-  const front = host?.querySelector<HTMLElement>(".lt-front");
-  if (host && sheet && front) {
-    const T = JSON.parse(sheet.dataset.i18n ?? "{}") as Record<string, string> & { howSteps: string[] };
-    const LANG = sheet.dataset.lang ?? "es";
-    const API = host.dataset.api!;
-    const $ = <E extends Element = HTMLElement>(sel: string) => document.querySelector<E>(sel)!;
-    const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
-    const token = () => { try { return localStorage.getItem("lattitude-card"); } catch { return null; } };
-
-    let album: Album | null = null;
-    const byId = (id: string) => album?.stamps.find((s) => s.id === id);
-
-    // Lomu's SVGs carry ids (perforation mask, clip, filter). The same stamp twice on the page
-    // (corner + album) would share them and break, so every insertion gets its own suffix.
-    // They come sanitized from Lomu; scripts, foreign content and on* handlers are dropped anyway.
-    let uid = 0;
-    function safeSvg(markup: string | null | undefined): string {
-      if (!markup) return "";
-      // Parsed like innerHTML would (lenient: a repeated attribute doesn't break it, unlike
-      // strict XML); a <template> never runs scripts or loads anything while we clean it.
-      const tpl = document.createElement("template");
-      tpl.innerHTML = markup;
-      const svg = tpl.content.firstElementChild;
-      if (!svg || svg.nodeName.toLowerCase() !== "svg") return "";
-      svg.querySelectorAll("script,foreignObject,iframe,object,embed").forEach((n) => n.remove());
-      for (const el of [svg, ...svg.querySelectorAll("*")]) {
-        for (const a of [...el.attributes]) {
-          // Uploaded stamps (Lomu's "Subir timbre completo", 2026-10-27) arrive as an <image> pointing
-          // at Lomu's WebP over https: allowed on <image> only, never on <a> or <use>.
-          const v = a.value.trim();
-          const okHref = /^(#|data:image\/(png|jpe?g|webp|gif);)/i.test(v) || (el.nodeName.toLowerCase() === "image" && /^https:\/\//i.test(v));
-          if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !okHref)) el.removeAttribute(a.name);
-        }
-      }
-      svg.setAttribute("aria-hidden", "true");
-      const k = `_lt${++uid}`;
-      return svg.outerHTML.replace(/(\bid="|url\(#|href="#)([^")]+)/g, `$1$2${k}`);
-    }
-
-    // The stamps' lettering (Lomu's design): Barlow Condensed 600, loaded only once there's an album.
-    let fontLoaded = false;
-    function loadFont() {
-      if (fontLoaded) return;
-      fontLoaded = true;
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&display=swap";
-      document.head.append(link);
-    }
-
-    let confetti: { addConfetti: (o?: object) => Promise<unknown> } | null = null;
-    async function burst(n = 140) {
-      if (reduced) return;
-      if (!confetti) { const { default: C } = await import("js-confetti"); confetti = new C(); }
-      confetti.addConfetti({ confettiColors: ["#f7f5f0", "#bdbdbd", "#737373", "#e6dcc8"], confettiNumber: n });
-    }
-
-    // ---- The stamp on the card's corner ------------------------------------------------------
-    const ENVELOPE = '<svg viewBox="0 0 60 40" aria-hidden="true"><rect x="1.5" y="1.5" width="57" height="37" rx="3" fill="#efe7d8" stroke="#0a0a0a" stroke-width="2"/><path d="M1.5 3 30 22 58.5 3" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="22" r="5.5" fill="#0a0a0a"/></svg>';
-    const corner = document.createElement("button");
-    corner.type = "button";
-    corner.className = "lt-album-stamp hoverable";
-    corner.hidden = true;
-    corner.innerHTML = '<span class="lt-album-envs"></span><span class="lt-album-art"><span class="lt-album-paper"></span><span class="lt-album-flap"></span></span>';
-    front.append(corner);
-    // It lives inside the flipping card: the tap/swipe mustn't reach the flip.
-    for (const ev of ["pointerdown", "pointerup", "click"]) corner.addEventListener(ev, (e) => e.stopPropagation());
-    corner.addEventListener("mouseenter", () => document.body.classList.add("cursor-active"));
-    corner.addEventListener("mouseleave", () => document.body.classList.remove("cursor-active"));
-    corner.addEventListener("click", () => { stopHints(true); openAlbum("card_corner"); });
-    corner.addEventListener("animationend", () => corner.classList.remove("hint", "nudge", "is-new"));
-    const wiggle = (cls: string) => { corner.classList.remove("hint", "nudge"); void corner.offsetWidth; corner.classList.add(cls); };
-
-    let envsShown = 0;
-    function paintCorner(stuck?: string) {
-      if (!album) return;
-      const paper = corner.querySelector(".lt-album-paper")!;
-      paper.innerHTML = album.last ? safeSvg(album.last.svg) : `<span class="lt-album-blank">${T.blank}</span>`;
-      // up to 3 unopened packs peek out; a new one slides out from behind the stamp
-      const n = Math.min(album.packs.length, 3);
-      corner.querySelector(".lt-album-envs")!.innerHTML = Array.from({ length: n }, (_, i) =>
-        `<span class="lt-album-env${i >= envsShown ? " in" : ""}">${ENVELOPE}</span>`).join("");
-      envsShown = n;
-      if (stuck && album.last?.id === stuck) wiggle("is-new");
-      const packs = album.packs.length;
-      corner.setAttribute("aria-label", fill(T.corner, { name: album.collection.name, owned: album.ownedCount, total: album.total })
-        + (packs ? ` · ${packs === 1 ? T.cornerPack : fill(T.cornerPacks, { n: packs })}` : ""));
-    }
-
-    // First visits only: until the member taps it once (or after 3 visits) the corner lifts
-    // every few seconds. Never with reduced motion, never while hidden or with the album open.
-    const HINT_KEY = "lattitude-album-hint";
-    let hint = { visits: 0, tapped: false };
-    try { hint = { ...hint, ...JSON.parse(localStorage.getItem(HINT_KEY) ?? "{}") }; } catch {}
-    const saveHint = () => { try { localStorage.setItem(HINT_KEY, JSON.stringify(hint)); } catch {} };
-    let hintTimer: number | undefined;
-    function startHints() {
-      hint.visits++;
-      saveHint();
-      if (hint.tapped || hint.visits > 3 || reduced) return;
-      const tick = () => { if (!document.hidden && !sheet!.open && !corner.matches(":hover") && !host!.querySelector(".lt-flip.is-flipped")) wiggle("hint"); };
-      setTimeout(tick, 2500);
-      hintTimer = window.setInterval(tick, 8000);
-    }
-    function stopHints(tapped = false) {
-      clearInterval(hintTimer);
-      if (tapped && !hint.tapped) { hint.tapped = true; saveHint(); }
-    }
-
-    // ---- The album sheet -------------------------------------------------------------------------
-    const note = $("[data-lt-album-note]");
-    function paintSheet(stuck?: string) {
-      if (!album) return;
-      const { collection: col, total, ownedCount, complete, every, nextPackIn, packs, stamps } = album;
-      $("[data-lt-album-title]").textContent = col.name;
-      let eyebrow = T.eyebrow;
-      if (col.kind === "season" && col.endsOn) {
-        const d = new Date(`${col.endsOn.slice(0, 10)}T12:00:00`);
-        if (!isNaN(+d)) eyebrow = fill(T.season, { date: new Intl.DateTimeFormat(LANG, { day: "numeric", month: "short" }).format(d) });
-      }
-      $("[data-lt-album-eyebrow]").textContent = eyebrow;
-      const left = total - ownedCount;
-      const tried = album.triedCount ?? 0;
-      $("[data-lt-album-progress]").innerHTML = `<strong>${fill(T.progress, { owned: ownedCount, total })}</strong>`
-        + (complete ? ` · ${T.complete}`
-          // Collections can be just for collecting (2026-10-26): no prize, no prize talk.
-          : col.reward ? ` · ${left === 1 ? T.leftOne : fill(T.left, { n: left })}`
-          : ` · ${left === 1 ? T.toGoOne : fill(T.toGo, { n: left })}`);
-
-      // Second counter, always there once something is owned (Pokédex: seen / caught).
-      const line = $("[data-lt-album-tried-line]");
-      line.hidden = ownedCount === 0;
-      const pending = ownedCount - tried;
-      line.innerHTML = tried === 0 ? escapeHtml(T.triedNone)
-        : `<strong>${fill(T.triedSome, { n: tried, owned: ownedCount })}</strong> · ${escapeHtml(pending > 0 ? fill(T.triedPending, { n: pending }) : T.triedAll)}`;
-
-      const open = $<HTMLButtonElement>("[data-lt-album-open]");
-      open.hidden = packs.length === 0;
-      $("[data-lt-album-packs]").textContent = packs.length === 1 ? T.packsOne : fill(T.packs, { n: packs.length });
-
-      // No packs: how many stamps to the next one.
-      const next = $("[data-lt-album-next]");
-      next.hidden = packs.length > 0 || complete || nextPackIn == null;
-      if (!next.hidden && nextPackIn != null) {
-        $("[data-lt-album-next-label]").textContent = nextPackIn === 1 ? T.nextOne : fill(T.next, { n: nextPackIn });
-        const have = Math.max(0, every - nextPackIn);
-        $("[data-lt-album-bar]").innerHTML = Array.from({ length: every }, (_, i) => `<i${i < have ? ' class="on"' : ""}></i>`).join("");
-      }
-
-      // Owned: in colour, tap to see it big. Missing: a dashed slot with its name.
-      $("[data-lt-album-grid]").innerHTML = stamps.map((s) => s.owned
-        ? `<li><button type="button" class="lt-album-slot owned${s.triedAt ? " tried" : " pending"}${stuck === s.id ? " is-new" : ""}" data-id="${s.id}" aria-label="${escapeAttr(s.triedAt ? `${s.title}, ${T.triedLabel}` : `${s.title}. ${T.triedAsk}`)}">${safeSvg(s.svg)}${s.triedAt ? postmark(s.triedAt) : ghostmark()}</button></li>`
-        : `<li class="lt-album-slot missing" aria-label="${escapeAttr(`${T.missing}: ${s.title}`)}">${s.corner ? `<span class="lt-mono">${escapeHtml(s.corner)}</span>` : ""}<strong>${escapeHtml(s.title)}</strong></li>`).join("");
-
-      const reward = $("[data-lt-album-reward]");
-      reward.hidden = !col.reward;
-      reward.classList.toggle("done", complete);
-      $("[data-lt-album-reward-text]").textContent = complete ? T.rewardDone : col.reward ?? "";
-
-      $("[data-lt-album-how]").innerHTML = [...T.howSteps.map((s) => fill(s, { every })), ...(col.reward ? [fill(T.howReward, { reward: col.reward })] : [])]
-        .map((s) => `<li>${escapeHtml(s)}</li>`).join("");
-    }
-    // The "tried it" mark: a black-ink postmark (date in the ring, wavy cancel lines) over the stamp.
-    const shortDate = (iso: string) => {
-      const d = new Date(iso);
-      return isNaN(+d) ? "" : new Intl.DateTimeFormat(LANG, { day: "numeric", month: "short" }).format(d).replace(".", "");
-    };
-    function postmark(iso: string, cls = "") {
-      const d = new Date(iso);
-      const day = shortDate(iso).toUpperCase();
-      const year = isNaN(+d) ? "" : String(d.getFullYear());
-      return `<svg class="lt-postmark${cls ? ` ${cls}` : ""}" viewBox="0 0 130 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round">`
-        + `<circle cx="40" cy="40" r="34" stroke-width="2.6"/><circle cx="40" cy="40" r="27" stroke-width="1.2"/>`
-        + `<path d="M80 22q7-6 14 0t14 0t14 0M80 34q7-6 14 0t14 0t14 0M80 46q7-6 14 0t14 0t14 0M80 58q7-6 14 0t14 0t14 0" stroke-width="2.6"/></g>`
-        + `<g fill="currentColor" text-anchor="middle"><text x="40" y="29" font-family="ui-monospace,Menlo,monospace" font-size="7" letter-spacing=".8">LATTITUDE</text>`
-        + `<text x="40" y="46" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="13">${escapeHtml(day)}</text>`
-        + `<text x="40" y="58" font-family="ui-monospace,Menlo,monospace" font-size="7.5" letter-spacing=".8">${year}</text></g></svg>`;
-    }
-    // Owned but untried (2026-10-27): the rubber stamp waits on the corner, off the drawing,
-    // and now and then makes the stamping gesture. The postmark itself only lands once tried.
-    function ghostmark() {
-      return `<span class="lt-rubber" aria-hidden="true"><svg viewBox="0 0 60 70"><rect x="22" y="2" width="16" height="22" rx="8" fill="#b8865a" stroke="#0a0a0a" stroke-width="2.5"/>`
-        + `<path d="M26 24h8v10h-8z" fill="#f7f5f0" stroke="#0a0a0a" stroke-width="2.5"/><rect x="8" y="34" width="44" height="14" rx="3" fill="#f7f5f0" stroke="#0a0a0a" stroke-width="2.5"/>`
-        + `<rect x="5" y="48" width="50" height="10" rx="2" fill="#0a0a0a"/><path d="M14 64h32" stroke="#0a0a0a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 4"/></svg></span>`;
-    }
-    const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-    const escapeAttr = escapeHtml;
-
-    function openAlbum(source: string) {
-      if (!album) return;
-      note.textContent = "";
-      paintSheet();
-      sheet!.showModal();
-      sheet!.scrollTop = 0;
-      track("album_opened", { source, owned: album.ownedCount, total: album.total, packs: album.packs.length, collection: album.collection.id });
-    }
-    $("[data-lt-album-close]").addEventListener("click", () => sheet.close());
-    sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); }); // tap outside
-    $("[data-lt-album-open]").addEventListener("click", () => openPack());
-
-    // A stamp, big, with its tagline.
-    const zoom = $<HTMLDialogElement>("[data-lt-album-zoom]");
-    $("[data-lt-album-grid]").addEventListener("click", (e) => {
-      const id = (e.target as Element).closest<HTMLElement>(".lt-album-slot.owned")?.dataset.id;
-      const s = id ? byId(id) : undefined;
-      if (!s) return;
-      zoomId = s.id;
-      $("[data-lt-album-tried-hint]").textContent = "";
-      paintZoom(s);
-      zoom.showModal();
-    });
-    let zoomId: string | null = null;
-    const triedBtn = $<HTMLButtonElement>("[data-lt-album-tried]");
-    function paintZoom(s: AlbumStamp, thud = false) {
-      $("[data-lt-album-zoom-art]").innerHTML = safeSvg(s.svg) + (s.triedAt ? postmark(s.triedAt, thud && !reduced ? "thud" : "") : "");
-      $("[data-lt-album-zoom-title]").textContent = s.title;
-      const tag = $("[data-lt-album-zoom-tagline]");
-      tag.textContent = s.tagline ?? "";
-      tag.hidden = !s.tagline;
-      const coord = $("[data-lt-album-zoom-coord]");
-      coord.textContent = s.coord ?? "";
-      coord.hidden = !s.coord;
-      // Only stamps the member owns can be marked (Lomu refuses the rest anyway).
-      triedBtn.hidden = !s.owned;
-      triedBtn.setAttribute("aria-pressed", String(!!s.triedAt));
-      $("[data-lt-album-tried-label]").textContent = s.triedAt ? fill(T.triedOn, { date: shortDate(s.triedAt) }) : T.triedAsk;
-      triedBtn.title = s.triedAt ? T.triedUndo : T.tried;
-    }
-    // Marks or unmarks a drink in Lomu; on success the page repaints with Lomu's card.
-    let marking = false;
-    async function setTried(id: string, want: boolean): Promise<{ ok: boolean; error?: string }> {
-      if (marking) return { ok: false };
-      marking = true;
-      const before = album?.triedCount ?? 0;
-      let res: { ok?: boolean; error?: string; message?: string; card?: AlbumCard } = {};
-      try {
-        const r = await fetch(`${API}/album/probada`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token()}` },
-          body: JSON.stringify({ id, tried: want, lang: LANG }),
-        });
-        res = await r.json().catch(() => ({}));
-      } catch {}
-      marking = false;
-      if (!res.ok || !res.card?.code) return { ok: false, error: res.error ?? res.message ?? T.triedError };
-      // Lomu's card repaints the page (lt:card updates `album` before any await).
-      host.dispatchEvent(new CustomEvent("lt:set-card", { detail: res.card }));
-      if (want) {
-        try { navigator.vibrate?.(35); } catch {}
-        if (before === 0) setTimeout(() => burst(90), 250); // the very first one gets confetti
-      }
-      track(want ? "album_stamp_tried" : "album_stamp_untried", { stamp: id, collection: album?.collection.id ?? "", tried: album?.triedCount ?? 0 });
-      return { ok: true };
-    }
-    triedBtn.addEventListener("click", async () => {
-      const s = zoomId ? byId(zoomId) : undefined;
-      if (!s || marking) return;
-      const want = !s.triedAt;
-      const hint = $("[data-lt-album-tried-hint]");
-      triedBtn.disabled = true;
-      hint.textContent = T.saving;
-      const r = await setTried(s.id, want);
-      triedBtn.disabled = false;
-      if (!r.ok) { hint.textContent = r.error ?? T.triedError; return; }
-      const now = byId(s.id);
-      if (now) paintZoom(now, want);
-      hint.textContent = want ? T.triedUndo : "";
-    });
-
-    // ---- "¿Qué pediste hoy?" -------------------------------------------------------------------
-    const ask = $<HTMLDialogElement>("[data-lt-ask]");
-    const askGrid = $("[data-lt-ask-grid]");
-    function showAsk(source: string) {
-      if (!album || ask.open || sheet.open || zoom.open) return;
-      const pendingStamps = album.stamps.filter((s) => s.owned && !s.triedAt);
-      if (!pendingStamps.length) return;
-      $("[data-lt-ask-title]").textContent = T.askTitle;
-      $("[data-lt-ask-sub]").textContent = T.askSub;
-      askGrid.innerHTML = pendingStamps.map((s) =>
-        `<li><button type="button" class="lt-ask-pick" data-id="${s.id}" aria-label="${escapeAttr(s.title)}">${safeSvg(s.svg)}</button></li>`).join("");
-      ask.showModal();
-      track("album_ask_shown", { source, pending: pendingStamps.length });
-    }
-    askGrid.addEventListener("click", async (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>(".lt-ask-pick");
-      if (!btn || btn.disabled || marking) return;
-      askGrid.querySelectorAll<HTMLButtonElement>(".lt-ask-pick").forEach((b) => (b.disabled = true));
-      const r = await setTried(btn.dataset.id!, true);
-      if (!r.ok) {
-        $("[data-lt-ask-sub]").textContent = r.error ?? T.triedError;
-        askGrid.querySelectorAll<HTMLButtonElement>(".lt-ask-pick").forEach((b) => (b.disabled = false));
-        return;
-      }
-      btn.insertAdjacentHTML("beforeend", postmark(new Date().toISOString(), reduced ? "" : "thud"));
-      btn.classList.add("done");
-      askGrid.querySelectorAll(".lt-ask-pick:not(.done)").forEach((b) => b.classList.add("fade"));
-      $("[data-lt-ask-title]").textContent = T.askDone;
-      $("[data-lt-ask-sub]").textContent = "";
-      await wait(1400);
-      ask.close();
-    });
-    $("[data-lt-ask-close]").addEventListener("click", () => ask.close());
-    $("[data-lt-ask-skip]").addEventListener("click", () => { track("album_ask_skipped", {}); ask.close(); });
-    ask.addEventListener("click", (e) => { if (e.target === ask) ask.close(); });
-
-    $("[data-lt-album-zoom-close]").addEventListener("click", () => zoom.close());
-    zoom.addEventListener("click", (e) => { if (e.target === zoom) zoom.close(); });
-
-    // ---- Opening a pack ------------------------------------------------------------------------
-    const pack = $<HTMLDialogElement>("[data-lt-pack]");
-    const env = $<HTMLButtonElement>("[data-lt-pack-env]");
-    const picks = $("[data-lt-pack-picks]");
-    const chosenEl = $("[data-lt-pack-chosen]");
-    const title = $("[data-lt-pack-title]"), sub = $("[data-lt-pack-sub]"), eyebrow = $("[data-lt-pack-eyebrow]");
-    const flipAll = $<HTMLButtonElement>("[data-lt-pack-flipall]"), paste = $<HTMLButtonElement>("[data-lt-pack-paste]");
-    let current: { id: string; options: string[] } | null = null;
-    let chosen: string | null = null;
-    let busy = false;
-    let result: AlbumCard | null = null; // the card Lomu returns, applied on "Pegar"
-    let failed = false;                  // 409 / gone: close and reload the card
-
-    function openPack() {
-      if (!album?.packs.length) return;
-      current = album.packs[0];
-      const options = current.options.filter((id) => byId(id));
-      if (!options.length) return;
-      chosen = null; result = null; failed = false; busy = false;
-      env.className = "lt-pack-env"; env.hidden = false; env.disabled = false;
-      picks.innerHTML = ""; picks.style.setProperty("--n", String(options.length));
-      chosenEl.hidden = true; chosenEl.className = "lt-pack-chosen"; chosenEl.innerHTML = "";
-      flipAll.hidden = true; paste.hidden = true;
-      eyebrow.textContent = album.packs.length > 1 ? fill(T.packOf, { i: 1, n: album.packs.length }) : T.pack;
-      title.textContent = T.tapPack;
-      sub.textContent = "";
-      pack.showModal();
-      track("album_pack_opened", { collection: album.collection.id, options: options.length, packs: album.packs.length });
-      if (reduced) tearOpen();
-    }
-
-    async function tearOpen() {
-      if (!current || !album) return;
-      env.disabled = true;
-      if (!reduced) {
-        env.classList.add("shake"); await wait(620);
-        env.classList.add("cracked"); await wait(320);
-        env.classList.add("open"); await wait(520);
-        env.classList.add("gone"); await wait(420);
-      }
-      env.hidden = true;
-      const options = current.options.filter((id) => byId(id));
-      picks.innerHTML = options.map((id, i) => {
-        const s = byId(id)!;
-        return `<button type="button" class="lt-pack-pick${reduced ? " flipped" : ""}" data-id="${id}" style="animation-delay:${i * 120}ms" aria-label="${escapeAttr(reduced ? fill(T.pick, { title: s.title }) : T.faceDown)}">`
-          + `<span class="lt-pack-pick-inner"><span class="lt-pack-face back">${safeSvg(album!.back)}</span><span class="lt-pack-face front">${safeSvg(s.svg)}</span></span></button>`;
-      }).join("");
-      requestAnimationFrame(() => picks.querySelectorAll(".lt-pack-pick").forEach((b) => b.classList.add("in")));
-      if (reduced || options.length === 1) {
-        if (options.length === 1 && !reduced) picks.querySelector(".lt-pack-pick")?.classList.add("flipped");
-        promptChoice(options.length);
-      } else {
-        title.textContent = options.length === 2 ? T.two : T.three;
-        sub.textContent = T.flipHint;
-        flipAll.hidden = false;
-      }
-    }
-
-    function promptChoice(n: number) {
-      flipAll.hidden = true;
-      title.textContent = n === 1 ? T.last : T.choose;
-      sub.textContent = n === 1 ? T.lastSub : T.chooseSub;
-    }
-
-    function flip(btn: HTMLButtonElement) {
-      const s = byId(btn.dataset.id!);
-      btn.classList.add("flipped");
-      if (s) btn.setAttribute("aria-label", fill(T.pick, { title: s.title }));
-      const all = [...picks.querySelectorAll(".lt-pack-pick")];
-      if (all.every((b) => b.classList.contains("flipped"))) promptChoice(all.length);
-    }
-
-    async function choose(btn: HTMLButtonElement) {
-      if (busy || chosen || !current || !album) return;
-      busy = true;
-      const id = btn.dataset.id!;
-      const s = byId(id)!;
-      const all = [...picks.querySelectorAll<HTMLButtonElement>(".lt-pack-pick")];
-      all.forEach((b) => { if (b !== btn) b.classList.add("fade"); b.disabled = true; });
-      sub.textContent = T.saving;
-
-      // Lomu keeps the pack and its options; the choice only counts once it says ok.
-      let res: { ok?: boolean; message?: string; card?: AlbumCard } = {};
-      let status = 0;
-      try {
-        const r = await fetch(`${API}/album/abrir`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token()}` },
-          body: JSON.stringify({ pack: current.id, choice: id, lang: LANG }),
-        });
-        status = r.status;
-        res = await r.json().catch(() => ({}));
-      } catch {}
-
-      if (!res.ok) {
-        busy = false;
-        if (status === 409 || status === 404) {
-          // Already opened (another phone?) or gone: say so, then reload the card on close.
-          failed = true;
-          title.textContent = "";
-          sub.textContent = res.message ?? T.error;
-          picks.innerHTML = "";
-          track("album_pack_failed", { status });
-          return;
-        }
-        all.forEach((b) => { b.classList.remove("fade"); b.disabled = false; });
-        sub.textContent = T.error;
-        return;
-      }
-
-      chosen = id;
-      result = res.card ?? null;
-      await wait(380);
-      picks.innerHTML = "";
-      chosenEl.innerHTML = safeSvg(s.svg);
-      chosenEl.hidden = false;
-      chosenEl.classList.add("in");
-      eyebrow.textContent = album.collection.name;
-      title.textContent = s.title;
-      sub.textContent = s.tagline ?? "";
-      paste.hidden = false;
-      paste.focus();
-      track("album_stamp_chosen", { stamp: id, collection: album.collection.id, owned: album.ownedCount + 1, total: album.total });
-      burst();
-    }
-
-    env.addEventListener("click", () => tearOpen());
-    flipAll.addEventListener("click", () => picks.querySelectorAll<HTMLButtonElement>(".lt-pack-pick:not(.flipped)").forEach((b, i) => setTimeout(() => flip(b), reduced ? 0 : i * 140)));
-    picks.addEventListener("click", (e) => {
-      const btn = (e.target as Element).closest<HTMLButtonElement>(".lt-pack-pick");
-      if (!btn || btn.disabled) return;
-      btn.classList.contains("flipped") ? choose(btn) : flip(btn);
-    });
-
-    let stuck: string | null = null; // the stamp just pasted: lands with a small animation
-    paste.addEventListener("click", () => {
-      if (!chosen) return;
-      stuck = chosen;
-      pack.close();
-      const s = byId(chosen);
-      note.textContent = s ? fill(T.pasted, { title: s.title }) : "";
-      // Repaint everything with Lomu's card (its lt:card brings us back to applyCard).
-      if (result?.code) host.dispatchEvent(new CustomEvent("lt:set-card", { detail: result }));
-      else host.dispatchEvent(new Event("lt:refresh"));
-    });
-    $("[data-lt-pack-close]").addEventListener("click", () => pack.close());
-    pack.addEventListener("close", () => {
-      if (failed) { failed = false; host.dispatchEvent(new Event("lt:refresh")); }
-    });
-
-    // ---- Every card the page paints --------------------------------------------------------------
-    let seenStamps = -1;
-    let asked = false;
-    let seenPacks = -1;
-    let seenComplete = false;
-    host.addEventListener("lt:card", async (e) => {
-      const card = (e as CustomEvent<AlbumCard>).detail;
-      const next = card.album ?? null;
-      if (!next) { album = null; corner.hidden = true; return; } // album off in Lomu: nothing
-      const first = !album;
-      const morePacks = seenPacks >= 0 && next.packs.length > seenPacks;
-      const justCompleted = !first && next.complete && !seenComplete;
-      album = next;
-      seenPacks = next.packs.length;
-      seenComplete = next.complete;
-      loadFont();
-      corner.hidden = false;
-
-      const pasted = stuck;
-      stuck = null;
-      if (morePacks) {
-        // New pack with a stamp: let the stamp celebration finish, then the pack peeks out.
-        await wait(3600);
-        paintCorner();
-        wiggle("nudge");
-      } else {
-        paintCorner(pasted ?? undefined);
-      }
-      if (sheet.open) {
-        paintSheet(pasted ?? undefined);
-        if (pasted) sheet.querySelector(".lt-album-slot.is-new")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-      }
-      if (justCompleted) {
-        note.textContent = next.collection.reward ? T.done : T.complete;
-        track("album_completed", { collection: next.collection.id, total: next.total });
-        setTimeout(() => burst(260), 500);
-      }
-      // A visit stamp just landed (and no new pack to show): after the stamp celebration, ask
-      // what they ordered. "?probar" in the URL opens it right away (to try the prototype).
-      const stampsNow = card.stamps ?? -1;
-      const newStamp = seenStamps >= 0 && stampsNow > seenStamps;
-      seenStamps = stampsNow;
-      if (newStamp && !morePacks) { await wait(3600); showAsk("visit_stamp"); }
-      else if (first && !asked && new URLSearchParams(location.search).has("probar")) { asked = true; await wait(900); showAsk("url"); }
-      if (first) startHints();
-    });
-  }
 </script>
 
 <script>

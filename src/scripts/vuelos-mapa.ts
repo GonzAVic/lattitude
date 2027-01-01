@@ -221,8 +221,10 @@ export function flightsMap(flights: Flight[], home: Airport, { px = 360, next = 
  * Mapa manipulable dentro de `el`: arrastrar para mover; pellizcar, la rueda o los botones + y − para acercar;
  * ⟲ regresa al encuadre inicial. `animate`: dibujar el último vuelo con animación (solo la primera vez).
  */
-export function mountFlightsMap(el: HTMLElement, flights: Flight[], home: Airport, { next = false, animate = false } = {}) {
+export function mountFlightsMap(el: HTMLElement, flights: Flight[], home: Airport, { next = false, animate = false, tall = false } = {}) {
   const m = model(flights, home, next);
+  // `tall`: el mapa como protagonista (pasaporte en /pedir): cuadrado en el celular.
+  const asp = (w: number) => (tall ? (w < 600 ? 1 : 1.3) : aspect(w));
   el.innerHTML = `<div class="vm-stage" data-vm-stage></div>
     <div class="vm-ctrl">
       <button type="button" data-vm-zoom="in" aria-label="Acercar">+</button>
@@ -232,7 +234,7 @@ export function mountFlightsMap(el: HTMLElement, flights: Flight[], home: Airpor
   const stage = el.querySelector<HTMLElement>("[data-vm-stage]")!;
   const reset = el.querySelector<HTMLButtonElement>("[data-vm-reset]")!;
   let px = stage.clientWidth || 360;
-  const home$ = () => frame(m, px);
+  const home$ = () => frame(m, px, asp(px));
   let view = home$();
   let moved = false;
   let svg: SVGSVGElement | null = null;
@@ -310,7 +312,7 @@ export function mountFlightsMap(el: HTMLElement, flights: Flight[], home: Airpor
   const ro = new ResizeObserver(() => {
     const w = stage.clientWidth;
     if (!w || Math.abs(w - px) < 20) return;
-    const A = aspect(w);
+    const A = asp(w);
     px = w;
     view = moved ? clampView({ ...view, h: view.w / A }) : home$();
     draw();

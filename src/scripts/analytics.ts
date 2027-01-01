@@ -59,7 +59,7 @@ export function track(event: string, props: Record<string, unknown> = {}, option
   mixpanel.track(event, props, options);
 }
 
-type Member = { code: string; name: string; stamps: number; stampsRequired: number; level?: { name: string; card: number } | null };
+type Member = { code: string; name: string; stamps: number; stampsRequired: number };
 
 /** The loyalty member's card is on screen: tie this browser to them and update their profile. */
 export function identifyMember(card: Member) {
@@ -71,8 +71,6 @@ export function identifyMember(card: Member) {
     $name: card.name.split(" ")[0] ?? card.name, // first name only
     stamps: card.stamps,
     stamps_required: card.stampsRequired,
-    level: card.level?.name ?? null,
-    card_number: card.level?.card ?? null,
   });
 }
 
