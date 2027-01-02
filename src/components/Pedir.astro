@@ -41,6 +41,12 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
       <a class="pd-card-link hoverable" href={signupHref} data-track="pedir_signup_clicked" data-track-source="hero">¿Quieres sellos? Saca tu tarjeta</a>
       <button type="button" class="pd-find-link hoverable" data-pd-find-open aria-haspopup="dialog">¿Ya tienes tarjeta? Ábrela con tu correo</button>
     </div>
+    <!-- Reseña (2027-01-02): en la siguiente visita, por lo que pidió la vez pasada; deja de salir al abrir Google -->
+    <div class="pd-review" data-pd-review hidden>
+      <p data-pd-review-text></p>
+      <a class="pd-add hoverable" href="https://g.page/r/CXMPF8yzmwHbEBM/review" target="_blank" rel="noopener" data-pd-review-go data-track="review_clicked" data-track-source="pedir_next_visit">Calificar en Google ↗</a>
+      <button type="button" class="pd-review-x hoverable" data-pd-review-x aria-label="Cerrar">×</button>
+    </div>
     <div class="pd-guest-bar" data-pd-guest-bar hidden>
       <a class="pd-add hoverable" href={signupHref} data-track="pedir_signup_clicked" data-track-source="guest_bar">Sacar mi tarjeta</a>
       <button type="button" class="pd-add hoverable" data-pd-find-open aria-haspopup="dialog">Ya tengo tarjeta</button>
@@ -315,6 +321,10 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
   .pd-fd-why{margin:-6px 0 16px;color:#555;font-size:15px;line-height:1.4}
   /* Tamaño explícito: el texto del hero (.pd-hero p) es grande y los links lo heredaban */
   /* Invitado: dos botones como los "Agregar +" del menú (2026-12-29) */
+  .pd-review{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:420px;margin:18px auto 0;padding:14px 44px 14px 16px;border:1px solid #000;text-align:center}
+  .pd-review[hidden]{display:none}
+  .pd-review p{margin:0;font-size:16px;line-height:1.35;color:#0a0a0a}
+  .pd-review-x{position:absolute;top:4px;right:4px;width:36px;height:36px;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:#000}
   .pd-guest-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
   .pd-guest-bar .pd-add{text-decoration:none;white-space:nowrap}
   .pd-avatar-wrap{position:relative}
@@ -461,8 +471,6 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
   .pd-add{min-height:36px;padding:0 12px;border:1px solid #000;background:none;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;display:inline-flex;align-items:center;gap:10px;cursor:pointer;color:#000}
   .pd-add:hover{background:#000;color:#fff}
   .pd-add[hidden]{display:none}
-  /* El botón flotante de reseñas taparía "Enviar a barra". */
-  :global(.review-fab){display:none !important}
   .pd-qty{display:inline-flex;align-items:stretch;border:1px solid #000}
   .pd-qty[hidden]{display:none}
   .pd-qty button{width:36px;min-height:36px;border:0;background:none;font-size:18px;cursor:pointer;color:#000}
@@ -525,6 +533,7 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
   import { HOME, airport, km, type Airport } from "../lib/aeropuertos";
   import type { Flight } from "../scripts/vuelos-mapa";
   import { countriesOf, getPassport } from "../scripts/pasaporte";
+  import { dismissReview, dismissedFor, markReviewOpened, reviewOpened } from "../scripts/resena";
   import type { PeepState, PeepPart } from "../scripts/peeps";
   import { choices, complete, extraPrice, initial, keyOf, labels, parseKey, type Sel } from "../lib/modificadores";
 
@@ -1284,6 +1293,29 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
       else if (passport.isOpen()) { closingFromHistory = true; passport.close(); }
     });
 
+    // --- Reseña: "¿Qué tal estuvo tu Latte del martes?" — solo por una visita de un día anterior (ya la probó),
+    // y nunca más en este celular después de abrir Google (src/scripts/resena.ts). La × la calla hasta otra visita.
+    const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+    let reviewDay = "";
+    function showReviewAsk(orders: Past[]) {
+      const box = $("[data-pd-review]");
+      const last = orders.find((o) => o.day < today && o.status === "printed" && o.items.length);
+      if (!last || reviewOpened() || dismissedFor(last.day)) { box.hidden = true; return; }
+      reviewDay = last.day;
+      const days = Math.round((Date.parse(today) - Date.parse(last.day)) / 864e5);
+      const when = days === 1 ? "de ayer" : days < 7 ? `del ${DIAS[new Date(`${last.day}T12:00:00Z`).getUTCDay()]}` : `del ${fecha(last.day)}`;
+      const first = last.items[0].name, more = last.items.reduce((a, i) => a + i.n, 0) > 1;
+      $("[data-pd-review-text]").textContent = `¿Qué tal estuvo tu ${first}${more ? " y lo demás" : ""} ${when}?`;
+      if (box.hidden) track("review_prompt_shown", { source: "pedir_next_visit", days_since: days });
+      box.hidden = false;
+    }
+    $("[data-pd-review-go]").addEventListener("click", () => { markReviewOpened(); $("[data-pd-review]").hidden = true; });
+    $("[data-pd-review-x]").addEventListener("click", () => {
+      dismissReview(reviewDay);
+      $("[data-pd-review]").hidden = true;
+      track("review_prompt_dismissed", { source: "pedir_next_visit" });
+    });
+
     async function loadHistory() {
       const box = $("[data-pd-history]"), list = $("[data-pd-history-list]");
       const r = await fetch("/api/pedidos/historial", {
@@ -1292,6 +1324,7 @@ const signupHref = `${cardHref}#registro`; // directo a "Tu tarjeta, en un minut
       }).then((x) => (x.ok ? x.json() : null)).catch(() => null) as { orders?: Past[]; flights?: Flight[] } | null;
       showFlights(r?.flights ?? []);
       const orders = r?.orders ?? [];
+      showReviewAsk(orders);
       box.hidden = orders.length === 0;
       list.innerHTML = "";
       for (const o of orders) {

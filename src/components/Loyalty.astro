@@ -1059,12 +1059,14 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
 </script>
 
 <script>
-  // Show the review prompt to members only (people who have been here).
+  // Show the review prompt to members only (people who have been here), until they open Google from this phone.
+  import { markReviewOpened, reviewOpened } from "../scripts/resena";
   const reviewHost = document.querySelector<HTMLElement>("[data-lt-app]");
   reviewHost?.addEventListener("lt:card", () => {
     const box = reviewHost.querySelector<HTMLElement>("[data-lt-review]");
-    if (box) box.hidden = false;
+    if (box) box.hidden = reviewOpened();
   });
+  reviewHost?.querySelector("[data-lt-review] a")?.addEventListener("click", markReviewOpened);
 </script>
 
 <script>
@@ -1103,7 +1105,3 @@ const reviewHref = "https://g.page/r/CXMPF8yzmwHbEBM/review";
   } catch {}
 </script>
 
-<style>
-  /* El botón flotante "Califícanos en Google" tapaba "Ya tengo tarjeta" (2026-12-29); la tarjeta ya pide la reseña. */
-  :global(.review-fab){display:none !important}
-</style>
